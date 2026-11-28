@@ -129,12 +129,30 @@ def channel_videos_url(url: str) -> str:
     return urlunsplit((parts.scheme, parts.netloc, path, parts.query, ""))
 
 
+MONTHS = {
+    1: ["january", "jan", "janeiro", "jan"], 2: ["february", "feb", "fevereiro", "fev"],
+    3: ["march", "mar", "março", "marco", "mar"], 4: ["april", "apr", "abril", "abr"],
+    5: ["may", "maio", "mai"], 6: ["june", "jun", "junho"], 7: ["july", "jul", "julho"],
+    8: ["august", "aug", "agosto", "ago"], 9: ["september", "sept", "sep", "setembro", "set"],
+    10: ["october", "oct", "outubro", "out"], 11: ["november", "nov", "novembro"],
+    12: ["december", "dec", "dezembro", "dez"],
+}
+
+
 def date_in_text(text: str, day: date) -> bool:
-    """The day written in a title: 27/11/2026, 27/11/26, 27.11, 27-11-2026… (zeros optional)."""
-    # The year is optional, but another year after the day and month is not this day.
-    pattern = (rf"(?<!\d)0?{day.day}\s*[/.\-]\s*0?{day.month}"
-               rf"(?:\s*[/.\-]\s*(?:{day.year}|{day.year % 100:02d})(?!\d))?(?!\s*[/.\-]\s*\d)(?!\d)")
-    return re.search(pattern, text) is not None
+    """
+    The day written in a title, in the forms channels use: 27/11/2026, 27.11, 27-11-26, Nov/27,
+    Nov 27, November 27, 2026, 27th Nov, 27 de novembro (days with or without zero, ordinals, years optional).
+    A different year after the day is not this day.
+    """
+    d, m, y = day.day, day.month, day.year
+    names = "|".join(sorted((re.escape(n) for n in MONTHS[m]), key=len, reverse=True))
+    year = rf"(?:,?\s*(?:{y}|{y % 100:02d})(?!\d))?"
+    no_other_year = r"(?!\s*,?\s*\d{4}\b)"
+    numeric = rf"(?<!\d)0?{d}\s*[/.\-]\s*0?{m}(?:\s*[/.\-]\s*(?:{y}|{y % 100:02d})(?!\d))?(?!\s*[/.\-]\s*\d)(?!\d)"
+    month_first = rf"(?<![^\W\d_])(?:{names})\.?\s*[/\-]?\s*0?{d}(?:st|nd|rd|th)?(?!\d){year}{no_other_year}"
+    day_first = rf"(?<!\d)0?{d}(?:st|nd|rd|th)?\s*(?:de\s+)?[/.\-]?\s*(?:{names})(?![^\W\d_]){year}{no_other_year}"
+    return any(re.search(p, text, re.IGNORECASE) for p in (numeric, month_first, day_first))
 
 
 def find_channel_video(url: str, day: date, report: Reporter) -> str:
@@ -153,9 +171,9 @@ def find_channel_video(url: str, day: date, report: Reporter) -> str:
             report.check()
             entries = [e for e in info.get("entries") or [] if e] if info.get("_type") == "playlist" else [info]
             entries = [e for e in entries if e.get("id")]
-            for entry in entries:
-                if date_in_text(entry.get("title") or "", day):
-                    return watch_url(entry["id"])
+            matches = [e for e in entries if date_in_text(e.get("title") or "", day)]
+            if matches:
+                return watch_url(prefer_spoken(matches)["id"])
             for entry in entries[:UPLOAD_CHECKS]:
                 report.check()
                 try:
@@ -170,6 +188,11 @@ def find_channel_video(url: str, day: date, report: Reporter) -> str:
         first = str(e).replace("ERROR: ", "").splitlines()[0]
         raise JobFailed(f"Não foi possível consultar o canal: {first}") from e
     raise JobFailed(f"Nenhum vídeo de {day:%d/%m/%Y} neste canal ainda")
+
+
+def prefer_spoken(entries: list[dict]) -> dict:
+    """Of the videos of one day, the one that is not the sign-language (ASL) edition, when there is one."""
+    return next((e for e in entries if not re.search(r"\bASL\b", e.get("title") or "", re.IGNORECASE)), entries[0])
 
 
 def upload_day(info: dict) -> date | None:

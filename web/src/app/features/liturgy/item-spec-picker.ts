@@ -28,7 +28,7 @@ export class ItemSpecPicker {
   /** One or more library files, in the order chosen. */
   media(title = 'Adicionar mídias'): Observable<ItemSpec[]> {
     return this.dialog
-      .open<MediaPickerDialog, MediaPickerData, string[]>(MediaPickerDialog, { data: { title } })
+      .open<MediaPickerDialog, MediaPickerData, string[]>(MediaPickerDialog, { data: { title, purposes: ['GENERAL', 'MISC', 'MUSICAL_MESSAGE'] } })
       .afterClosed()
       .pipe(
         filter((ids): ids is string[] => !!ids?.length),

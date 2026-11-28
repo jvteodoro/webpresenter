@@ -98,6 +98,31 @@ class ChannelTest(unittest.TestCase):
         self.assertTrue(jobs.date_in_text("Edição 1/2", date(2026, 2, 1)))
         self.assertFalse(jobs.date_in_text("Edição 11/12/2026", date(2026, 1, 12)))
 
+    def test_channel_title_forms_in_english_and_portuguese(self):
+        cases = [
+            ("Taste and See 2026 (Dec 19) - ASL", date(2026, 12, 19), True),
+            ("Prove and See 2026 (Nov 28) - Pounds", date(2026, 11, 28), True),
+            ("O Taste and See 2026 (Nov/28)", date(2026, 11, 28), True),
+            ("Prova e Vede 2026 (Dec 5th)", date(2026, 12, 5), True),
+            ("I Tested and Saw 2026 (December 12)", date(2026, 12, 12), True),
+            ("World Mission Report | NOVEMBER 28, 2026", date(2026, 11, 28), True),
+            ("World Mission Report | NOVEMBER 21, 2026", date(2026, 11, 28), False),
+            ("Taste and See 2026 (Dec 19)", date(2026, 12, 18), False),
+            ("Mission News Q4 2026, October 3: Finding a home", date(2026, 10, 3), True),
+            ("Programa 28 de novembro", date(2026, 11, 28), True),
+            ("Programa 27/11/2026", date(2026, 11, 27), True),
+            ("Nov 27 2027 show", date(2026, 11, 27), False),
+            ("Covenant of Love", date(2026, 11, 21), False),
+        ]
+        for title, day, expected in cases:
+            self.assertEqual(jobs.date_in_text(title, day), expected, title)
+
+    def test_the_spoken_edition_is_preferred_to_the_sign_language_one(self):
+        entries = [{"id": "a", "title": "Taste and See 2026 (Dec 19) - ASL"},
+                   {"id": "b", "title": "Feeding those 2026 (Dec 19)"}]
+        self.assertEqual(jobs.prefer_spoken(entries)["id"], "b")
+        self.assertEqual(jobs.prefer_spoken(entries[:1])["id"], "a")
+
     def test_an_evening_upload_in_brazil_is_the_day_of_the_event_not_the_next_utc_day(self):
         # 2026-11-27 22:30 in Brasília (UTC-3) is 2026-11-28 01:30 UTC.
         timestamp = datetime(2026, 11, 28, 1, 30, tzinfo=timezone.utc).timestamp()

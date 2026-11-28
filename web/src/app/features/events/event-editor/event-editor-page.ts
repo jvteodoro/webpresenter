@@ -193,7 +193,7 @@ export class EventEditorPage {
   protected addMedia(): void {
     const id = this.id();
     this.dialog
-      .open<MediaPickerDialog, MediaPickerData, string[]>(MediaPickerDialog, { data: { purposes: ['GENERAL', 'MUSICAL_MESSAGE'] } })
+      .open<MediaPickerDialog, MediaPickerData, string[]>(MediaPickerDialog, { data: { purposes: ['GENERAL', 'MISC', 'MUSICAL_MESSAGE'] } })
       .afterClosed()
       .pipe(filter((ids): ids is string[] => !!ids && ids.length > 0))
       .subscribe((ids) =>
