@@ -17,6 +17,7 @@ public enum MessageType {
     PLAY(Message.Play.class),
     PAUSE(Message.Pause.class),
     RESUME(Message.Resume.class),
+    SEEK(Message.Seek.class),
     SHOW_REST(Message.ShowRest.class),
     SHOW_SLIDE(Message.ShowSlide.class),
     MIXER(Message.Mixer.class),
