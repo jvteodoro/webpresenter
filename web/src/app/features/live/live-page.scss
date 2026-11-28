@@ -130,6 +130,13 @@
   align-items: center;
   gap: 0.75rem;
 
+  .timeline {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--mat-sys-primary);
+    cursor: pointer;
+  }
+
   mat-progress-bar {
     flex: 1;
   }

@@ -2,6 +2,8 @@
 
 html {
   color-scheme: light dark;
+  // The interface's default size: 190%, as the operators read it (the browser's own zoom stays at 100%).
+  zoom: 1.9;
   @include mat.theme((
     color: (
       primary: mat.$azure-palette,

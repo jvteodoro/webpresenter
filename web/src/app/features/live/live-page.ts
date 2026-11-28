@@ -169,6 +169,23 @@ export class LivePage implements OnInit, OnDestroy {
     return p.playback ? PLAYBACK_LABELS[p.playback] : 'Conectado';
   }
 
+  /** The timeline's position while the operator drags it (null: follows the media). */
+  protected readonly scrubbing = signal<number | null>(null);
+
+  /** Jumps the media on screen to where the timeline was released. */
+  protected seekTo(positionMs: number): void {
+    const item = this.onScreen();
+    this.scrubbing.set(null);
+    if (!item || !this.canControl()) {
+      return;
+    }
+    this.api.command('SEEK', item.id, undefined, positionMs).subscribe({
+      next: (state) => this.stream.apply(state),
+      error: (e: HttpErrorResponse) =>
+        this.snackBar.open(e.error?.detail ?? `Não foi possível avançar (${e.status}).`, 'OK', { duration: 4000 }),
+    });
+  }
+
   protected send(action: LiveAction, itemId?: string, slide?: number): void {
     if (!this.canControl() || this.busy()) {
       return;

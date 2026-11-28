@@ -134,6 +134,12 @@ public sealed interface Message {
     record Resume() implements Message {}
 
     /**
+     * Jump the current video or audio to a position (the operator's timeline). Players that are not
+     * showing the item ignore it.
+     */
+    record Seek(String itemId, long positionMs) implements Message {}
+
+    /**
      * Audio levels and fades, the same for every player. Sent after a successful {@link Hello} and
      * whenever they change (also live, from the operator's mixer).
      *

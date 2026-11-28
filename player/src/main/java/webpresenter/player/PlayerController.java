@@ -171,6 +171,11 @@ final class PlayerController implements ServerConnection.Listener {
             case Message.ShowSlide show -> showSlide(show);
             case Message.Pause p -> setPaused(true);
             case Message.Resume r -> setPaused(false);
+            case Message.Seek seek -> {
+                if (liveItem != null && liveItem.itemId().equals(seek.itemId())) {
+                    window.seekItem(seek.positionMs());
+                }
+            }
             case Message.ShowRest rest -> {
                 if (rest.transition() != null) {
                     window.setTransition(rest.transition());

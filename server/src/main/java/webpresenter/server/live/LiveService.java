@@ -143,6 +143,29 @@ class LiveService {
         return snapshot();
     }
 
+    /**
+     * Jumps the item on screen to a position of its video or audio (the operator's timeline). Keeps the
+     * state it had: paused stays paused.
+     */
+    synchronized LiveState seek(UUID itemId, long positionMs) {
+        requireEvent();
+        if (status == LiveState.Status.REST || index < 0 || !items.get(index).id().equals(itemId)) {
+            throw new LiveException("item " + itemId + " is not on screen");
+        }
+        LiveState.Item item = current();
+        if (!item.timeBased()) {
+            throw new LiveException("item " + itemId + " has no timeline");
+        }
+        if (positionMs < 0 || (item.durationMs() != null && positionMs > item.durationMs())) {
+            throw new LiveException("position out of the item's time: " + positionMs + " ms");
+        }
+        itemStartedAt = clock.instant().minusMillis(positionMs);
+        playback.clear(); // reports from before the jump no longer say where the media is
+        players.broadcast(new Message.Seek(itemId.toString(), positionMs));
+        changed();
+        return snapshot();
+    }
+
     /** Back to the rest screen; "next" continues after the item that was on screen. */
     synchronized LiveState rest() {
         requireEvent();

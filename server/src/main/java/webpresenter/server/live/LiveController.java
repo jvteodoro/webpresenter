@@ -60,12 +60,18 @@ class LiveController {
             case PAUSE -> live.pause();
             case RESUME -> live.resume();
             case REST -> live.rest();
+            case SEEK -> {
+                if (command.itemId() == null || command.positionMs() == null) {
+                    throw new LiveService.LiveException("itemId and positionMs are required for SEEK");
+                }
+                yield live.seek(command.itemId(), command.positionMs());
+            }
         };
     }
 
-    enum Action { PLAY, SLIDE, NEXT, PREVIOUS, PAUSE, RESUME, REST }
+    enum Action { PLAY, SLIDE, NEXT, PREVIOUS, PAUSE, RESUME, REST, SEEK }
 
-    record Command(@NotNull Action action, UUID itemId, Integer slide) {}
+    record Command(@NotNull Action action, UUID itemId, Integer slide, Long positionMs) {}
 
     @ExceptionHandler(LiveService.LiveException.class)
     ProblemDetail conflict(RuntimeException e) {

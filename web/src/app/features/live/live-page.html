@@ -46,8 +46,11 @@
       }
       @if (progress(); as p) {
         <div class="progress">
-          <mat-progress-bar mode="determinate" [value]="p.percent" />
-          <span class="time">{{ p.position | duration }} / {{ p.duration | duration }}</span>
+          <input type="range" class="timeline" aria-label="Posição no vídeo" min="0" [max]="p.duration" step="250"
+                 [value]="scrubbing() ?? p.position" [disabled]="!canControl()"
+                 (input)="scrubbing.set(+$any($event.target).value)"
+                 (change)="seekTo(+$any($event.target).value)" />
+          <span class="time">{{ (scrubbing() ?? p.position) | duration }} / {{ p.duration | duration }}</span>
         </div>
       }
     </article>

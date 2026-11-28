@@ -4,7 +4,7 @@ import { ItemType } from '../events/event';
 
 export type LiveStatus = 'REST' | 'PLAYING' | 'PAUSED' | 'SHOWING';
 export type PlaybackStatus = 'LOADING' | 'PLAYING' | 'PAUSED' | 'SHOWING' | 'ENDED' | 'REST' | 'FAILED';
-export type LiveAction = 'PLAY' | 'SLIDE' | 'NEXT' | 'PREVIOUS' | 'PAUSE' | 'RESUME' | 'REST';
+export type LiveAction = 'PLAY' | 'SLIDE' | 'NEXT' | 'PREVIOUS' | 'PAUSE' | 'RESUME' | 'REST' | 'SEEK';
 
 export interface LiveSlide {
   label: string;
