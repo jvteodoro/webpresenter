@@ -35,6 +35,11 @@ export class SongsApi {
     return this.http.put<SongDetail>(`${this.baseUrl}/songs/${id}/recordings/${recordingId}/timing`, timing);
   }
 
+  /** A loose song from an uploaded recording (its title is the song's). */
+  fromRecording(mediaId: string, title: string): Observable<SongDetail> {
+    return this.http.post<SongDetail>(`${this.baseUrl}/songs/from-recording`, { mediaId, title });
+  }
+
   mediaUrl(mediaId: string): Observable<DownloadUrl> {
     return this.http.get<DownloadUrl>(`${this.baseUrl}/media/${mediaId}/download-url`);
   }

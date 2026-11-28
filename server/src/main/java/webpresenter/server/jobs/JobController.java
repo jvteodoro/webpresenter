@@ -58,8 +58,8 @@ class JobController {
     @ResponseStatus(HttpStatus.CREATED)
     JobView importFromUrl(@Valid @RequestBody ImportRequest request, Authentication user) {
         return jobs.importFromUrl(request.url(), request.target(),
-                request.format() == null ? JobService.ImportFormat.AUDIO : request.format(), request.title(),
-                user.getName());
+                request.format() == null ? JobService.ImportFormat.AUDIO : request.format(), request.title(), null,
+                Boolean.TRUE.equals(request.readLyrics()), user.getName());
     }
 
     @PostMapping("/separate-playback")
@@ -120,8 +120,9 @@ class JobController {
         jobs.delete(id);
     }
 
+    /** @param readLyrics a song from a video: also read the lyrics on its screen */
     record ImportRequest(@NotBlank @Size(max = 2000) String url, @NotNull JobService.ImportTarget target,
-            JobService.ImportFormat format, @Size(max = 300) String title) {}
+            JobService.ImportFormat format, @Size(max = 300) String title, Boolean readLyrics) {}
 
     record SeparateRequest(@NotNull UUID songId, @NotNull UUID recordingId) {}
 

@@ -66,6 +66,17 @@ class SongController {
         return ResponseEntity.created(URI.create("/api/songs/" + song.id())).body(detail(song));
     }
 
+    /** A loose song from an uploaded recording: a draft with its sung recording, in no album. */
+    @PostMapping("/songs/from-recording")
+    @PreAuthorize(CAN_EDIT)
+    ResponseEntity<SongDetail> fromRecording(@Valid @RequestBody FromRecordingRequest request) {
+        UUID id = service.createFromRecording(request.title().strip(), request.mediaId());
+        return ResponseEntity.created(URI.create("/api/songs/" + id)).body(detail(service.get(id)));
+    }
+
+    record FromRecordingRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 300) String title,
+            @jakarta.validation.constraints.NotNull UUID mediaId) {}
+
     @PutMapping("/songs/{id}")
     @PreAuthorize(CAN_EDIT)
     SongDetail update(@PathVariable UUID id, @Valid @RequestBody SongService.SongInput input) {

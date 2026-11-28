@@ -11,6 +11,7 @@ const HEADINGS: Record<string, string> = {
   '/biblioteca/midia': 'Biblioteca',
   '/biblioteca/diversos': 'Biblioteca',
   '/biblioteca/mensagens': 'Biblioteca',
+  '/biblioteca/avulsas': 'Biblioteca',
   '/eventos': 'Eventos',
   '/dispositivos': 'Dispositivos',
 };

@@ -110,6 +110,19 @@ class JobService {
     @Transactional
     JobView importFromUrl(String url, ImportTarget target, ImportFormat format, String title, LocalDate matchDate,
             String user) {
+        return importFromUrl(url, target, format, title, matchDate, false, user);
+    }
+
+    /**
+     * @param readLyrics for a song from a video: the lyrics on the video's screen are read once the song is
+     *     created (the song's recording is the video, with its sound)
+     */
+    @Transactional
+    JobView importFromUrl(String url, ImportTarget target, ImportFormat format, String title, LocalDate matchDate,
+            boolean readLyrics, String user) {
+        if (readLyrics && (target != ImportTarget.SONG || format != ImportFormat.VIDEO)) {
+            throw new InvalidJobException("reading the lyrics needs a song imported as a video");
+        }
         URI uri;
         try {
             uri = URI.create(url == null ? "" : url.strip());
@@ -130,6 +143,9 @@ class JobService {
         params.put("title", cleanTitle);
         if (matchDate != null) {
             params.put("matchDate", matchDate.toString());
+        }
+        if (readLyrics) {
+            params.put("readLyrics", true);
         }
         String display = (cleanTitle != null ? cleanTitle : uri.toString());
         Job job = jobs.save(new Job(JobType.YOUTUBE_IMPORT, "Importar · " + display, json.writeValueAsString(params),
@@ -155,21 +171,32 @@ class JobService {
         if (video.kind() != webpresenter.server.library.MediaKind.VIDEO) {
             throw new InvalidJobException("choose a video");
         }
+        return view(queueVideoLyrics(songId, recordingId, mediaId, fresh, user, song.title()));
+    }
+
+    /** The song's lyrics read from its own video, after the import created it (replacing what it had). */
+    private void queueVideoLyrics(UUID songId, UUID mediaId, String user) {
+        var song = songs.find(songId).orElseThrow(() -> new IllegalStateException("the new song is missing"));
+        UUID recordingId = song.recordings().getFirst().id();
+        queueVideoLyrics(songId, recordingId, mediaId, true, user, song.title());
+    }
+
+    private Job queueVideoLyrics(UUID songId, UUID recordingId, UUID mediaId, boolean fresh, String user, String songTitle) {
         List<String> slides = fresh ? List.of() : pipeline.slideTexts(songId);
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("songId", songId.toString());
         params.put("recordingId", recordingId.toString());
         params.put("mediaId", mediaId.toString());
         params.put("language", "pt");
-        params.put("title", song.title());
+        params.put("title", songTitle);
         if (!slides.isEmpty()) {
             params.put("slides", slides);
         }
         Job job = jobs.save(new Job(JobType.VIDEO_LYRICS,
-                (slides.isEmpty() ? "Letra do vídeo · " : "Tempos da letra pelo vídeo · ") + song.title(),
+                (slides.isEmpty() ? "Letra do vídeo · " : "Tempos da letra pelo vídeo · ") + songTitle,
                 json.writeValueAsString(params), user, clock.instant()));
         enqueue(job);
-        return view(job);
+        return job;
     }
 
     @Transactional
@@ -470,7 +497,11 @@ class JobService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("mediaId", media.id().toString());
         if (target == ImportTarget.SONG) {
-            result.put("songId", pipeline.createFromRecording(title, media.id()).toString());
+            UUID songId = pipeline.createFromRecording(title, media.id());
+            result.put("songId", songId.toString());
+            if (Boolean.TRUE.equals(params.get("readLyrics"))) {
+                queueVideoLyrics(songId, media.id(), job.createdBy());
+            }
         }
         return result;
     }

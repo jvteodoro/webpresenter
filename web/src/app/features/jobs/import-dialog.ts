@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,7 +19,7 @@ export interface ImportDialogData {
 /** Queues a download from a YouTube (or other yt-dlp supported) link. Closes with the queued job. */
 @Component({
   selector: 'app-import-dialog',
-  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule],
   template: `
     <h2 mat-dialog-title>Importar do YouTube</h2>
     <mat-dialog-content class="content">
@@ -34,6 +35,11 @@ export interface ImportDialogData {
           }
         </mat-select>
       </mat-form-field>
+      @if (target === 'SONG') {
+        <mat-checkbox [(ngModel)]="readLyrics" (ngModelChange)="onReadLyrics($event)" class="lyrics">
+          Ler também a letra que aparece no vídeo (vídeo com a música e a letra na tela)
+        </mat-checkbox>
+      }
       <div class="format">
         <span class="label">Baixar</span>
         <mat-button-toggle-group [(ngModel)]="format" [disabled]="target === 'SOUND_EFFECT'" hideSingleSelectionIndicator aria-label="Formato">
@@ -59,6 +65,7 @@ export interface ImportDialogData {
     .format mat-icon { margin-right: 0.3rem; vertical-align: middle; }
     .label { color: var(--mat-sys-on-surface-variant); }
     .hint { margin: 0; font-size: 0.85rem; color: var(--mat-sys-on-surface-variant); }
+    .lyrics { margin-bottom: 0.75rem; }
     .error { color: var(--mat-sys-error); }
   `,
 })
@@ -73,17 +80,27 @@ export class ImportDialog {
   protected target: ImportTarget = this.data?.target ?? 'BACKGROUND_MUSIC';
   protected format: ImportFormat = this.target === 'MEDIA' ? 'VIDEO' : 'AUDIO';
   protected title = '';
+  protected readLyrics = false;
   protected readonly sending = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected onTarget(target: ImportTarget): void {
     this.format = target === 'MEDIA' ? 'VIDEO' : 'AUDIO';
+    this.readLyrics = false;
+  }
+
+  /** Reading the lyrics needs the video itself. */
+  protected onReadLyrics(on: boolean): void {
+    if (on) {
+      this.format = 'VIDEO';
+    }
   }
 
   protected submit(): void {
     this.sending.set(true);
     this.error.set(null);
-    this.api.importFromUrl(this.url.trim(), this.target, this.format, this.title.trim() || null).subscribe({
+    const readLyrics = this.readLyrics && this.target === 'SONG';
+    this.api.importFromUrl(this.url.trim(), this.target, readLyrics ? 'VIDEO' : this.format, this.title.trim() || null, readLyrics).subscribe({
       next: (job) => this.ref.close(job),
       error: (e: HttpErrorResponse) => {
         this.sending.set(false);

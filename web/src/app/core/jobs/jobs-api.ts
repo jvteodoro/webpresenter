@@ -9,8 +9,8 @@ export class JobsApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/api/jobs`;
 
-  importFromUrl(url: string, target: ImportTarget, format: ImportFormat, title: string | null): Observable<Job> {
-    return this.http.post<Job>(`${this.baseUrl}/youtube-import`, { url, target, format, title });
+  importFromUrl(url: string, target: ImportTarget, format: ImportFormat, title: string | null, readLyrics = false): Observable<Job> {
+    return this.http.post<Job>(`${this.baseUrl}/youtube-import`, { url, target, format, title, readLyrics });
   }
 
   separatePlayback(songId: string, recordingId: string): Observable<Job> {
