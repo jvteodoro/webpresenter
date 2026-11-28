@@ -42,12 +42,15 @@ class DeviceService implements Players {
     private final org.springframework.context.ApplicationEventPublisher events;
     private final webpresenter.server.playlists.PlaylistCatalog playlists;
     private final webpresenter.server.settings.SystemSettings settings;
+    private final webpresenter.server.clocks.ClockLayouts clockLayouts;
     private final Clock clock = Clock.systemUTC();
 
     DeviceService(DeviceRepository repository, PlayerSessions sessions, MediaCatalog catalog,
             PlannedEvents plannedEvents, SongCatalog songs, JsonMapper json,
             org.springframework.context.ApplicationEventPublisher events,
-            webpresenter.server.playlists.PlaylistCatalog playlists, webpresenter.server.settings.SystemSettings settings) {
+            webpresenter.server.playlists.PlaylistCatalog playlists, webpresenter.server.settings.SystemSettings settings,
+            webpresenter.server.clocks.ClockLayouts clockLayouts) {
+        this.clockLayouts = clockLayouts;
         this.playlists = playlists;
         this.settings = settings;
         this.repository = repository;
@@ -364,8 +367,13 @@ class DeviceService implements Players {
                     null, new Message.Slide(item.slideTitle(), item.slideBody())).withStyle(slideStyle(item.style())));
         }
         if (item.type() == ItemType.CLOCK) {
+            // The clock's background and where it sits on that image (saved per image).
+            var style = slideStyle(item.style());
+            var layout = clockLayouts.find(item.style().backgroundMediaId()).map(v -> new Message.ClockLayout(
+                    v.x(), v.y(), v.width(), v.size(), v.color(), v.showDate())).orElse(null);
             return Optional.of(new Message.PlanItem(item.id().toString(), Message.ItemType.CLOCK, item.label(),
-                    null, null));
+                    null, null).withStyle(new Message.SlideStyle(style.background(), style.textColor(),
+                    style.textScale(), layout)));
         }
         if (item.type() == ItemType.TIMER) {
             var timer = item.timer();

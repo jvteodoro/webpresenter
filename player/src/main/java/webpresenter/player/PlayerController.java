@@ -419,6 +419,17 @@ final class PlayerController implements ServerConnection.Listener {
         timerTarget = item.type() == Message.ItemType.TIMER ? TimerMath.target(item.timer(), itemStart, zone) : null;
         lastTick = Instant.now(); // signals already past when the timer starts do not play
         window.showClock(item.title());
+        window.setClockLayout(item.style() == null ? null : item.style().clock());
+        var background = item.style() == null ? null : item.style().background();
+        if (background == null) {
+            window.setClockBackground(null);
+        } else {
+            cache.fetch(background).whenComplete((file, error) -> Platform.runLater(() -> {
+                if (liveItem == item && error == null) {
+                    window.setClockBackground(file);
+                }
+            }));
+        }
         tick();
         report(Message.PlaybackStatus.SHOWING, item.itemId(), null);
         updateBackground();

@@ -234,7 +234,19 @@ public sealed interface Message {
      * @param textColor "#rrggbb", or null for white
      * @param textScale percent of the default text size (100 = default)
      */
-    record SlideStyle(MediaRef background, String textColor, int textScale) {}
+    record SlideStyle(MediaRef background, String textColor, int textScale, ClockLayout clock) {
+
+        public SlideStyle(MediaRef background, String textColor, int textScale) {
+            this(background, textColor, textScale, null);
+        }
+    }
+
+    /**
+     * Where a clock sits on its background image, as fractions of the screen (0..1, top-left corner):
+     * the block's position and width, the digits' height (fraction of the screen's height), their colour
+     * (#rrggbb) and whether the date shows under them.
+     */
+    record ClockLayout(double x, double y, double width, double size, String color, boolean showDate) {}
 
     /** @param beforeEndMs 0 = at the end */
     record TimerSignal(long beforeEndMs, MediaRef sound) {}

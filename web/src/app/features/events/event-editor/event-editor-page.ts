@@ -18,6 +18,7 @@ import { BackgroundView } from '../../../core/audio/background';
 import { BackgroundChoice, BackgroundPickerData, BackgroundPickerDialog } from '../../audio/background-picker-dialog';
 import { SceneDialog } from '../dialogs/scene-dialog';
 import { SlideStyleDialog, SlideStyleDialogData } from '../../slides/slide-style-dialog';
+import { ClockLayoutDialog, ClockLayoutDialogData, ClockLayoutResult } from '../dialogs/clock-layout-dialog';
 import { SlideStyle, StyleView } from '../../../core/events/event';
 import { ItemSpecPicker } from '../../liturgy/item-spec-picker';
 import { ItemSpec } from '../../../core/liturgy/liturgy';
@@ -276,6 +277,30 @@ export class EventEditorPage {
       .afterClosed()
       .pipe(filter((style): style is SlideStyle => !!style))
       .subscribe((style) => this.run(save(style), 'trocar a aparência'));
+  }
+
+  /** Where the clock sits on its background image (saved per image); the item's background follows the image. */
+  protected editClockLayout(item: EventItem): void {
+    this.dialog
+      .open<ClockLayoutDialog, ClockLayoutDialogData, ClockLayoutResult>(ClockLayoutDialog, {
+        width: '60rem', maxWidth: '96vw',
+        data: {
+          title: `Posição do relógio · ${item.label ?? 'Relógio'}`,
+          backgroundMediaId: item.style?.backgroundMediaId ?? null,
+          backgroundUrl: item.style?.backgroundUrl ?? null,
+        },
+      })
+      .afterClosed()
+      .pipe(filter((r): r is ClockLayoutResult => !!r))
+      .subscribe((result) => {
+        if (result.backgroundMediaId !== (item.style?.backgroundMediaId ?? null)) {
+          this.run(this.api.setItemStyle(this.id(), item.id, {
+            backgroundMediaId: result.backgroundMediaId,
+            textColor: item.style?.textColor ?? null,
+            textScale: item.style?.textScale ?? null,
+          }), 'trocar o fundo do relógio');
+        }
+      });
   }
 
   protected addClock(): void {

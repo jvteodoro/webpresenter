@@ -21,6 +21,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -71,7 +72,13 @@ final class PresentationWindow {
     private final Label slideTitle = label(FontWeight.BOLD, Color.WHITE);
     private final Label slideBody = label(FontWeight.NORMAL, Color.gray(0.92));
     /** Clock or timer item: label, big value, a line below. */
-    private final StackPane clock = new StackPane();
+    private final Pane clock = new Pane();
+    private final ImageView clockBackground = fitted(new ImageView());
+    private final VBox clockText = new VBox(12);
+    /** Where the clock sits on its background image; null: centred. */
+    private Message.ClockLayout clockLayout;
+    private Color clockColor = Color.WHITE;
+    private Background clockGradient;
     private final Label clockLabel = label(FontWeight.NORMAL, Color.gray(0.85));
     private final Label clockValue = label(FontWeight.BOLD, Color.WHITE);
     private final Label clockSub = label(FontWeight.NORMAL, Color.gray(0.7));
@@ -177,12 +184,15 @@ final class PresentationWindow {
         info.setPadding(new Insets(48));
         info.getChildren().addAll(infoTitle, infoCode, infoDetail);
 
-        VBox clockText = new VBox(12, clockLabel, clockValue, clockSub);
+        clockText.getChildren().addAll(clockLabel, clockValue, clockSub);
         clockText.setAlignment(Pos.CENTER);
-        clockValue.setStyle("-fx-font-family: 'Monospaced';");
-        clock.getChildren().add(clockText);
-        clock.setBackground(new Background(new BackgroundFill(new LinearGradient(0, 0, 1, 1, true,
-                CycleMethod.NO_CYCLE, new Stop(0, Color.web("#1d2b53")), new Stop(1, Color.web("#0b1020"))), null, null)));
+        bindFit(clockBackground);
+        clock.getChildren().addAll(clockBackground, clockText);
+        clockGradient = new Background(new BackgroundFill(new LinearGradient(0, 0, 1, 1, true,
+                CycleMethod.NO_CYCLE, new Stop(0, Color.web("#1d2b53")), new Stop(1, Color.web("#0b1020"))), null, null));
+        clock.setBackground(clockGradient);
+        clock.widthProperty().addListener((o, a, b) -> positionClock());
+        clock.heightProperty().addListener((o, a, b) -> positionClock());
         clock.setOpacity(0);
         clock.setVisible(false);
         javafx.scene.effect.DropShadow clockShadow = new javafx.scene.effect.DropShadow(24, Color.color(0, 0, 0, 0.9));
@@ -405,9 +415,48 @@ final class PresentationWindow {
     /** @param alert overtime: the value turns red */
     void setClock(String value, String sub, boolean alert) {
         clockValue.setText(value);
-        clockValue.setTextFill(alert ? Color.web("#ff6b6b") : Color.WHITE);
+        clockValue.setTextFill(alert ? Color.web("#ff6b6b") : clockColor);
         clockSub.setText(sub == null ? "" : sub);
-        clockSub.setManaged(sub != null && !sub.isBlank());
+        clockSub.setManaged(showClockDate() && sub != null && !sub.isBlank());
+    }
+
+    /** Where the clock sits and how it looks on its background (null: centred, white). */
+    void setClockLayout(Message.ClockLayout layout) {
+        clockLayout = layout;
+        clockColor = layout == null ? Color.WHITE : Color.web(layout.color());
+        clockValue.setTextFill(clockColor);
+        clockSub.setManaged(showClockDate() && clockSub.getText() != null && !clockSub.getText().isBlank());
+        positionClock();
+    }
+
+    /** The clock's background image (fitted to the screen), or none for the default gradient. */
+    void setClockBackground(Path background) {
+        clockBackground.setImage(background == null ? null : new Image(background.toUri().toString()));
+        clock.setBackground(background == null ? clockGradient : null);
+    }
+
+    private boolean showClockDate() {
+        return clockLayout == null || clockLayout.showDate();
+    }
+
+    /** Places the clock's block and sizes its texts from the layout (fractions of the screen). */
+    private void positionClock() {
+        double w = clock.getWidth();
+        double h = clock.getHeight();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        var l = clockLayout;
+        double digits = (l == null ? 0.16 : l.size()) * h;
+        clockValue.setFont(Font.font("Monospaced", FontWeight.BOLD, digits));
+        clockLabel.setFont(Font.font(digits * 0.35));
+        clockSub.setFont(Font.font(digits * 0.3));
+        double block = l == null ? w * 0.8 : l.width() * w;
+        clockText.setPrefWidth(block);
+        double height = clockText.prefHeight(block);
+        double x = l == null ? (w - block) / 2 : l.x() * w;
+        double y = l == null ? (h - height) / 2 : l.y() * h;
+        clockText.resizeRelocate(x, y, block, height);
     }
 
     /** Sets the slide background later (when its download finishes after the slide appeared). */

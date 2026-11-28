@@ -199,6 +199,11 @@
                   <button mat-icon-button [attr.aria-label]="item.type === 'TIMER' ? 'Editar cronômetro' : 'Editar relógio'" matTooltip="Editar" [disabled]="saving()" (click)="editClock(item)">
                     <mat-icon>edit</mat-icon>
                   </button>
+                  @if (item.type === 'CLOCK') {
+                    <button mat-icon-button aria-label="Posição e aparência do relógio" matTooltip="Posição e aparência (arraste sobre a imagem)" [disabled]="saving()" (click)="editClockLayout(item)">
+                      <mat-icon>open_with</mat-icon>
+                    </button>
+                  }
                 }
                 @if (item.type === 'SCENE') {
                   <button mat-icon-button aria-label="Editar cena" matTooltip="Editar nome e horário" [disabled]="saving()" (click)="editScene(item)">
