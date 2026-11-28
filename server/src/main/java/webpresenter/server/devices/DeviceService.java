@@ -324,6 +324,9 @@ class DeviceService implements Players {
         }).orElse(null));
     }
 
+    /** Default size of lyrics, in percent of the normal size (the operators' reading size). */
+    public static final int SONG_TEXT_SCALE = 190;
+
     private Message.SlideStyle slideStyle(webpresenter.server.songs.SlideStyle style) {
         Message.MediaRef background = style.backgroundMediaId() == null ? null
                 : catalog.find(style.backgroundMediaId()).map(this::mediaRef).orElse(null);
@@ -341,8 +344,12 @@ class DeviceService implements Players {
                 var recording = item.recordingId() == null ? null : plan.recording(item.recordingId()).orElse(null);
                 Message.MediaRef audio = recording == null ? null
                         : catalog.find(recording.mediaId()).map(this::mediaRef).orElse(null);
-                // Item (over event) style over the song's own: background, text colour and size.
-                Message.SlideStyle style = slideStyle(item.style().over(plan.style()));
+                // Item (over event) style over the song's own: background, text colour and size. Lyrics
+                // default to SONG_TEXT_SCALE (the operators' reading size); other slides keep 100%.
+                var resolved = item.style().over(plan.style());
+                Message.SlideStyle style = slideStyle(resolved.textScale() != null ? resolved
+                        : new webpresenter.server.songs.SlideStyle(resolved.backgroundMediaId(), resolved.textColor(),
+                                SONG_TEXT_SCALE));
                 Message.MediaRef background = style.background();
                 var slides = plan.slides().stream()
                         .map(sl -> new Message.SongSlide(sl.partLabel(), sl.instrumental(), sl.lines(), sl.cue()))

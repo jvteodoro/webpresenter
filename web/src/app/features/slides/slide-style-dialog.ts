@@ -13,6 +13,8 @@ import { MediaApi } from '../../core/media/media-api';
 export interface SlideStyleDialogData {
   title: string;
   current: SlideStyle | null;
+  /** The size shown and used when none is set (percent; default 100). Lyrics show their own default. */
+  defaultTextScale?: number;
   /** URL of the current background, for the preview. */
   currentBackgroundUrl?: string | null;
   /**
@@ -35,7 +37,7 @@ export interface SlideStyleDialogData {
       <div class="preview" [style.background-image]="previewUrl() ? 'url(' + previewUrl() + ')' : null"
            aria-label="Prévia do slide">
         <span class="shade"></span>
-        <span class="sample" [style.color]="color() ?? '#ffffff'" [style.font-size.%]="(scale() ?? 100) * 1.5">
+        <span class="sample" [style.color]="color() ?? '#ffffff'" [style.font-size.%]="(scale() ?? fallbackScale) * 1.5">
           Castelo forte é nosso Deus<br />Espada e bom escudo
         </span>
       </div>
@@ -85,16 +87,16 @@ export interface SlideStyleDialogData {
       <section class="field">
         <span class="name">Tamanho do texto</span>
         @if (data.inheritLabel) {
-          <mat-checkbox [checked]="scale() === undefined" (change)="scale.set($event.checked ? undefined : 100)">
+          <mat-checkbox [checked]="scale() === undefined" (change)="scale.set($event.checked ? undefined : fallbackScale)">
             Usar {{ data.inheritLabel }}
           </mat-checkbox>
         }
         @if (scale() !== undefined) {
           <div class="row">
             <mat-slider min="50" max="200" step="5" discrete>
-              <input matSliderThumb [ngModel]="scale() ?? 100" (ngModelChange)="scale.set($event)" aria-label="Tamanho do texto" />
+              <input matSliderThumb [ngModel]="scale() ?? fallbackScale" (ngModelChange)="scale.set($event)" aria-label="Tamanho do texto" />
             </mat-slider>
-            <span class="value">{{ scale() ?? 100 }}%</span>
+            <span class="value">{{ scale() ?? fallbackScale }}%</span>
           </div>
         }
       </section>
@@ -136,6 +138,7 @@ export class SlideStyleDialog {
   /** undefined = inherit (only with inheriting); null = default; a value = this. */
   protected readonly background = signal<string | null | undefined>(this.initial(this.data.current?.backgroundMediaId));
   protected readonly color = signal<string | null | undefined>(this.initial(this.data.current?.textColor));
+  protected readonly fallbackScale = this.data.defaultTextScale ?? 100;
   protected readonly scale = signal<number | null | undefined>(this.initial(this.data.current?.textScale));
   /** Short-lived links to the images, for thumbnails and the preview. */
   protected readonly thumbs = signal<Record<string, string>>({});

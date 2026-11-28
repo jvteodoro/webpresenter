@@ -217,6 +217,7 @@ export class SongPage {
       .open<SlideStyleDialog, SlideStyleDialogData, SlideStyle>(SlideStyleDialog, {
         data: {
           title: 'Aparência dos slides desta música',
+          defaultTextScale: 190,
           current: { backgroundMediaId: song.background?.id ?? null, textColor: song.textColor, textScale: song.textScale },
           currentBackgroundUrl: this.backgroundUrl(),
         },
