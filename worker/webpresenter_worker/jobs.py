@@ -181,7 +181,8 @@ def find_channel_video(url: str, day: date, report: Reporter) -> str:
                         full = ydl.extract_info(watch_url(entry["id"]), download=False) or {}
                     except yt_dlp.utils.DownloadError:
                         full = {}
-                    detailed.append({"id": entry["id"], "title": full.get("title") or entry.get("title") or ""})
+                    detailed.append({"id": entry["id"], "title": full.get("title") or entry.get("title") or "",
+                                     "language": full.get("language")})
                 return watch_url(prefer_spoken(detailed)["id"])
             for entry in entries[:UPLOAD_CHECKS]:
                 report.check()
@@ -203,8 +204,13 @@ SIGN_LANGUAGE = re.compile(r"\b(ASL|Libras|LSB|LSE|LSF)\b", re.IGNORECASE)
 
 
 def prefer_spoken(entries: list[dict]) -> dict:
-    """Of the videos of one day, the one that is not a sign-language edition (ASL, Libras…), when there is one."""
-    return next((e for e in entries if not SIGN_LANGUAGE.search(e.get("title") or "")), entries[0])
+    """
+    Of the videos of one day: a Portuguese one (pt-BR, when the video says its language) that is not a
+    sign-language edition (ASL, Libras…); failing that, one that is not a sign-language edition.
+    """
+    spoken = [e for e in entries if not SIGN_LANGUAGE.search(e.get("title") or "")] or entries
+    portuguese = [e for e in spoken if str(e.get("language") or "").lower().startswith("pt")]
+    return (portuguese or spoken)[0]
 
 
 def upload_day(info: dict) -> date | None:

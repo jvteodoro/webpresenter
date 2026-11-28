@@ -113,6 +113,8 @@ class ChannelTest(unittest.TestCase):
             ("Programa 27/11/2026", date(2026, 11, 27), True),
             ("Nov 27 2027 show", date(2026, 11, 27), False),
             ("Covenant of Love", date(2026, 11, 21), False),
+            ("Informativo Mundial das Missões | 28 NOVEMBRO 2026", date(2026, 11, 28), True),
+            ("Informativo Mundial das Missões | 21 NOVEMBRO 2026", date(2026, 11, 28), False),
         ]
         for title, day, expected in cases:
             self.assertEqual(jobs.date_in_text(title, day), expected, title)
@@ -125,6 +127,9 @@ class ChannelTest(unittest.TestCase):
         libras = [{"id": "c", "title": "Cabeça feita Provai e Vede 2026 (28 Nov) - Libras"},
                   {"id": "d", "title": "Made Up My Mind | O Taste and See 2026 (Nov/28)"}]
         self.assertEqual(jobs.prefer_spoken(libras)["id"], "d")
+        mixed = [{"id": "e", "title": "English edition", "language": "en"},
+                 {"id": "f", "title": "Edição em português", "language": "pt-BR"}]
+        self.assertEqual(jobs.prefer_spoken(mixed)["id"], "f")
 
     def test_an_evening_upload_in_brazil_is_the_day_of_the_event_not_the_next_utc_day(self):
         # 2026-11-27 22:30 in Brasília (UTC-3) is 2026-11-28 01:30 UTC.
