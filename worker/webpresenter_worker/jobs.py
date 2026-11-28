@@ -190,9 +190,12 @@ def find_channel_video(url: str, day: date, report: Reporter) -> str:
     raise JobFailed(f"Nenhum vídeo de {day:%d/%m/%Y} neste canal ainda")
 
 
+SIGN_LANGUAGE = re.compile(r"\b(ASL|Libras|LSB|LSE|LSF)\b", re.IGNORECASE)
+
+
 def prefer_spoken(entries: list[dict]) -> dict:
-    """Of the videos of one day, the one that is not the sign-language (ASL) edition, when there is one."""
-    return next((e for e in entries if not re.search(r"\bASL\b", e.get("title") or "", re.IGNORECASE)), entries[0])
+    """Of the videos of one day, the one that is not a sign-language edition (ASL, Libras…), when there is one."""
+    return next((e for e in entries if not SIGN_LANGUAGE.search(e.get("title") or "")), entries[0])
 
 
 def upload_day(info: dict) -> date | None:
