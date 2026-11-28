@@ -173,7 +173,16 @@ def find_channel_video(url: str, day: date, report: Reporter) -> str:
             entries = [e for e in entries if e.get("id")]
             matches = [e for e in entries if date_in_text(e.get("title") or "", day)]
             if matches:
-                return watch_url(prefer_spoken(matches)["id"])
+                # The listing names videos in the language it was asked in; a video's own title (where
+                # "Libras" is written) comes from its page. Choose among those.
+                detailed = []
+                for entry in matches[:UPLOAD_CHECKS]:
+                    try:
+                        full = ydl.extract_info(watch_url(entry["id"]), download=False) or {}
+                    except yt_dlp.utils.DownloadError:
+                        full = {}
+                    detailed.append({"id": entry["id"], "title": full.get("title") or entry.get("title") or ""})
+                return watch_url(prefer_spoken(detailed)["id"])
             for entry in entries[:UPLOAD_CHECKS]:
                 report.check()
                 try:
