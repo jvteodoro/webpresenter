@@ -97,6 +97,12 @@ class VideoSourcesIntegrationTests {
             assertThat(i.status()).isEqualTo("DONE");
             assertThat(i.mediaId()).isEqualTo(media);
         });
+
+        // Done, so the day can be downloaded again at once (a finished job is not "already queued").
+        UUID again = UUID.randomUUID();
+        when(jobs.startChannelVideo(anyString(), any(), anyString(), anyString())).thenReturn(again);
+        sources.importDay(source.id(), eventDay, "tester");
+        verify(jobs, times(2)).startChannelVideo(eq(source.channelUrl()), eq(eventDay), anyString(), anyString());
     }
 
     @Test

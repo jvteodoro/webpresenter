@@ -57,7 +57,8 @@ class VideoSourceService {
 
     // ------------------------------------------------------------------ sources
 
-    @Transactional(readOnly = true)
+    /** The sources, each with its recent attempts; queued attempts are brought up to date with their jobs. */
+    @Transactional
     List<SourceView> list() {
         return sources.findAllByOrderByNameAsc().stream().map(this::view).toList();
     }
@@ -85,6 +86,9 @@ class VideoSourceService {
         VideoSource source = find(id);
         VideoSourceImport attempt = imports.findBySourceIdAndEventDate(id, day)
                 .orElseGet(() -> new VideoSourceImport(id, day));
+        if (attempt.status() == VideoSourceImport.Status.QUEUED) {
+            follow(attempt); // the job may have finished since the last sweep
+        }
         if (attempt.status() == VideoSourceImport.Status.QUEUED) {
             throw new InvalidVideoSourceException("the video of " + DAY.format(day) + " is already queued");
         }
@@ -163,7 +167,9 @@ class VideoSourceService {
     }
 
     private SourceView view(VideoSource source) {
-        List<ImportView> recent = imports.findTop20BySourceIdOrderByEventDateDesc(source.id()).stream()
+        List<VideoSourceImport> attempts = imports.findTop20BySourceIdOrderByEventDateDesc(source.id());
+        attempts.stream().filter(a -> a.status() == VideoSourceImport.Status.QUEUED).forEach(this::follow);
+        List<ImportView> recent = attempts.stream()
                 .map(i -> new ImportView(i.eventDate(), i.status().name(), i.message(), i.mediaId(), i.lastAttemptAt()))
                 .collect(Collectors.toList());
         return new SourceView(source.id(), source.name(), source.channelUrl(), source.enabled(), source.createdBy(),
