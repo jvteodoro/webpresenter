@@ -37,12 +37,14 @@ tasks.withType<JavaCompile>().configureEach {
 // Create the Windows installer on a Windows host with:
 //   .\gradlew.bat :player:windowsInstaller -PmpvDir=C:\path\to\mpv\runtime
 // mpvDir must contain libmpv-2.dll (or mpv-2.dll) and all DLL dependencies.
+// -PinstallerType=msi|app-image changes the output (default: exe), to troubleshoot packaging.
 val windowsInstaller by tasks.registering(Exec::class) {
     group = "distribution"
     description = "Builds a self-contained Windows installer for the MediaPlayer."
     onlyIf { System.getProperty("os.name").lowercase().contains("win") }
     dependsOn(tasks.installDist)
 
+    val installerType = providers.gradleProperty("installerType").getOrElse("exe")
     val mpvDir = providers.gradleProperty("mpvDir").orNull
     val appLib = layout.buildDirectory.dir("install/player/lib")
     doFirst {
@@ -67,19 +69,21 @@ val windowsInstaller by tasks.registering(Exec::class) {
         }
         val output = layout.buildDirectory.dir("windows-installer").get().asFile
         output.mkdirs()
-        commandLine(
+        val arguments = mutableListOf(
             "jpackage",
-            "--type", "exe",
+            "--type", installerType,
             "--name", "WebPresenter MediaPlayer",
             "--app-version", project.version.toString().takeUnless { it == "unspecified" }?.removeSuffix("-SNAPSHOT") ?: "1.0.0",
             "--input", appLib.get().asFile.absolutePath,
             "--main-jar", mainJars.single().name,
             "--main-class", "webpresenter.player.Launcher",
             "--java-options", "--enable-native-access=ALL-UNNAMED",
-            "--win-menu",
-            "--win-shortcut",
-            "--win-dir-chooser",
             "--dest", output.absolutePath
         )
+        // jpackage rejects installer options when it only builds the application folder.
+        if (installerType != "app-image") {
+            arguments += listOf("--win-menu", "--win-shortcut", "--win-dir-chooser")
+        }
+        commandLine(arguments)
     }
 }
