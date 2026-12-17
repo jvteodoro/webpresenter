@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
 import { CurrentUser } from '../../../core/auth/current-user';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/dialogs/confirm-dialog';
@@ -51,6 +51,7 @@ export class SongPage {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   protected readonly currentUser = inject(CurrentUser);
   protected readonly recordingLabels = RECORDING_LABELS;
   private readonly jobsApi = inject(JobsApi);
@@ -238,6 +239,36 @@ export class SongPage {
         },
         error: (e: HttpErrorResponse) =>
           this.snackBar.open(e.error?.detail ?? `Não foi possível salvar (${e.status}).`, 'OK', { duration: 5000 }),
+      });
+  }
+
+  /** Deletes the song after confirmation, then goes to the list it was in. */
+  protected remove(): void {
+    const song = this.song();
+    if (!song) {
+      return;
+    }
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        data: {
+          title: 'Excluir música',
+          message: `A música "${song.title}" será excluída, com a letra e os tempos. Eventos e playlists que a usam mostrarão "(música removida)". Isso não pode ser desfeito.`,
+          confirmLabel: 'Excluir',
+          destructive: true,
+        },
+      })
+      .afterClosed()
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.api.delete(song.id)),
+      )
+      .subscribe({
+        next: () => {
+          this.snackBar.open(`Música excluída: ${song.title}`, 'OK', { duration: 4000 });
+          void this.router.navigate([song.collections.length > 0 ? '/musicas' : '/biblioteca/avulsas']);
+        },
+        error: (e: HttpErrorResponse) =>
+          this.snackBar.open(e.error?.detail ?? `Não foi possível excluir (${e.status}).`, 'OK', { duration: 5000 }),
       });
   }
 

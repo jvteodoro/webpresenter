@@ -31,6 +31,10 @@ export class SongsApi {
     return this.http.put<SongDetail>(`${this.baseUrl}/songs/${id}`, input);
   }
 
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/songs/${id}`);
+  }
+
   setTiming(id: string, recordingId: string, timing: Partial<Timing>): Observable<SongDetail> {
     return this.http.put<SongDetail>(`${this.baseUrl}/songs/${id}/recordings/${recordingId}/timing`, timing);
   }

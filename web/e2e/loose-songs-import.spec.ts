@@ -27,4 +27,25 @@ test.describe('Músicas avulsas: importar e enviar', () => {
     const page = await api('GET', `/api/songs?q=${encodeURIComponent(title)}&loose=true`, undefined, 'tecnico');
     expect(page.songs.some((x: { id: string }) => x.id === song.id)).toBe(true);
   });
+
+  test('técnico exclui uma música avulsa, depois de confirmar', async ({ page }, testInfo) => {
+    const title = `E2E excluir música ${testInfo.project.name} ${Date.now()}`;
+    const mediaId = await uploadMedia(join(FIXTURES_DIR, 'song.m4a'), title, 'audio/mp4', 'SONG_AUDIO');
+    await api('POST', '/api/songs/from-recording', { mediaId, title }, 'tecnico');
+    await login(page, 'tecnico', '/biblioteca/avulsas');
+    await page.getByLabel('Buscar por título ou letra').fill(title);
+    await page.getByRole('link', { name: title }).click();
+
+    const remove = page.getByRole('button', { name: 'Excluir música' });
+    const dialog = page.getByRole('dialog');
+    await remove.click();
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+
+    await remove.click();
+    await dialog.getByRole('button', { name: 'Excluir' }).click();
+    await expect(page).toHaveURL(/\/biblioteca\/avulsas$/);
+    const found = await api('GET', `/api/songs?q=${encodeURIComponent(title)}&loose=true`, undefined, 'tecnico');
+    expect(found.songs).toHaveLength(0);
+  });
 });

@@ -7,11 +7,16 @@
 .page-header {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   gap: 0.5rem;
 
   .titles {
-    flex: 1;
+    flex: 1 1 12rem;
     min-width: 0;
+  }
+
+  .danger {
+    color: var(--mat-sys-error);
   }
 
   h1 {

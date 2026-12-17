@@ -16,6 +16,7 @@
     @if (currentUser.canEditSongs()) {
       <button mat-stroked-button (click)="editLyrics()"><mat-icon>edit</mat-icon>Editar letra</button>
       <button mat-stroked-button (click)="editStyle()"><mat-icon>palette</mat-icon>Aparência dos slides</button>
+      <button mat-stroked-button class="danger" (click)="remove()"><mat-icon>delete</mat-icon>Excluir música</button>
     }
   </header>
 
