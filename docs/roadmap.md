@@ -242,7 +242,8 @@ Whoever directs the event writes one document, as in a word processor, and the e
 - **During the event** (`/eventos/:id/roteiro/ao-vivo`): the document marks what was presented, the
   current part and the next, for everyone signed in, whoever controls the event. When a song or
   media ends and narration follows, the narration starts by itself; a "next" pressed within 1.5 s
-  of that is ignored. On screen a narration shows only the background, so players need no update.
+  of that is ignored. On screen a narration is a text slide: its scene's title ("Parte 2 — A
+  Viagem") over the background image, so players need no update.
 - **Who edits**: administrators, AV technicians and worship leaders; musicians read and follow.
 
 Next: real-time co-editing, version history, and views for the other roles (cue sheet for the AV

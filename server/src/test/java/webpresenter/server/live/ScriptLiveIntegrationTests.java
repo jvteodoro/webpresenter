@@ -122,6 +122,18 @@ class ScriptLiveIntegrationTests {
     }
 
     @Test
+    void aNarrationInASceneShowsTheScenesTitle() throws Exception {
+        save(null, scene("c1", "Parte 2 — A Viagem"), p("Em cumprimento à promessa")).andExpect(status().isOk());
+        send(post("/api/events/" + event + "/current"), "{}").andExpect(status().isOk());
+        try (var player = TestPlayers.approved(port, mvc)) {
+            var narration = player.expect(Message.Prepare.class).items().getFirst();
+            assertThat(narration.type()).isEqualTo(Message.ItemType.SLIDE);
+            assertThat(narration.slide().title()).isEqualTo("Parte 2 — A Viagem");
+            assertThat(narration.slide().body()).isEmpty();
+        }
+    }
+
+    @Test
     void theNarrationAfterAMediaStartsWhenItEnds() throws Exception {
         JsonNode script = body(save(null, p("Boa noite"), media("m1", audio), p("E então"), media("m2", audio)));
         String media = script.at("/segments/1/itemId").asString();

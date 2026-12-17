@@ -367,9 +367,11 @@ class DeviceService implements Players {
                     null, new Message.Slide(item.slideTitle(), item.slideBody())).withStyle(slideStyle(item.style())));
         }
         if (item.type() == ItemType.NARRATION) {
-            // Players show it as a slide without text: the background, with the background music.
+            // Players show it as a slide titled with its scene ("Parte 2 — A Viagem"), over the
+            // background, with the background music; no text outside a scene.
+            String title = item.scene() == null || item.scene().title() == null ? "" : item.scene().title();
             return Optional.of(new Message.PlanItem(item.id().toString(), Message.ItemType.SLIDE, item.label(),
-                    null, new Message.Slide("", "")).withStyle(slideStyle(item.style())));
+                    null, new Message.Slide(title, "")).withStyle(slideStyle(item.style())));
         }
         if (item.type() == ItemType.CLOCK) {
             // The clock's background and where it sits on that image (saved per image).
