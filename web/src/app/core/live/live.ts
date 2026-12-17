@@ -54,6 +54,30 @@ export interface LiveState {
   version: number;
 }
 
+/**
+ * Position of the media on screen: the most advanced player playing it, moved forward locally since
+ * the state arrived. Null when nothing with a timeline is on.
+ */
+export function mediaProgress(
+  state: LiveState | null,
+  item: LiveItem | null,
+  receivedAt: number,
+  now: number,
+): { position: number; duration: number; percent: number } | null {
+  if (!state || !item || !isTimeBased(item)) {
+    return null;
+  }
+  const reports = state.players.filter((p) => p.online && p.itemId === item.id && p.durationMs > 0);
+  const best = reports.sort((a, b) => b.positionMs - a.positionMs)[0];
+  const duration = best?.durationMs || item.durationMs || 0;
+  if (!duration) {
+    return null;
+  }
+  const elapsed = state.status === 'PLAYING' ? now - receivedAt : 0;
+  const position = Math.min(duration, (best?.positionMs ?? 0) + Math.max(0, elapsed));
+  return { position, duration, percent: (100 * position) / duration };
+}
+
 export function isTimeBased(item: LiveItem | null | undefined): boolean {
   return !!item && (item.kind === 'VIDEO' || item.kind === 'AUDIO' || item.hasAudio);
 }

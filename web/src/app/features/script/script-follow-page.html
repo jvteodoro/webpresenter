@@ -1,0 +1,53 @@
+<header class="bar">
+  <a mat-icon-button [routerLink]="['/eventos', id(), 'roteiro']" aria-label="Voltar ao roteiro"><mat-icon>arrow_back</mat-icon></a>
+  @if (live(); as s) {
+    <div class="now" aria-label="Agora" role="status">
+      <span class="label">{{ onScreen() ? (onScreen()!.type === 'NARRATION' ? 'Agora · narração' : 'Agora') : finished() ? 'Fim do roteiro' : s.currentIndex < 0 ? 'Ainda não começou' : 'Tela de descanso' }}</span>
+      <strong>{{ onScreen()?.title ?? s.title }}</strong>
+    </div>
+    @if (remaining(); as r) {
+      <div class="remaining" [class.soon]="r.soon" aria-label="Tempo restante">
+        <span class="label">{{ s.status === 'PAUSED' ? 'Pausado' : 'Faltam' }}</span><strong>{{ r.text }}</strong>
+      </div>
+    }
+    @if (next(); as n) {
+      <div class="next" aria-label="A seguir"><span class="label">A seguir</span><span class="text">{{ n.title }}</span></div>
+    }
+  } @else {
+    <div class="now">
+      <span class="label">{{ script()?.title }}</span>
+      <strong>Este evento não está sendo apresentado</strong>
+    </div>
+    @if (currentUser.canEditEvents()) {
+      <button mat-flat-button (click)="prepare()" [disabled]="busy()"><mat-icon>cast</mat-icon>Preparar nos players</button>
+    }
+  }
+  <div class="tools">
+    @if (streamStatus() !== 'open') { <mat-icon class="offline" matTooltip="Reconectando ao servidor…">cloud_off</mat-icon> }
+    <button mat-icon-button (click)="zoom(-0.1)" aria-label="Diminuir a letra" matTooltip="Diminuir a letra"><mat-icon>text_decrease</mat-icon></button>
+    <button mat-icon-button (click)="zoom(0.1)" aria-label="Aumentar a letra" matTooltip="Aumentar a letra"><mat-icon>text_increase</mat-icon></button>
+    <button mat-icon-button (click)="scrollToCurrent()" aria-label="Ir para a parte atual" matTooltip="Ir para a parte atual"><mat-icon>my_location</mat-icon></button>
+  </div>
+  @if (remaining(); as r) { <mat-progress-bar class="progress" mode="determinate" [value]="r.percent" /> }
+</header>
+
+@if (loadError()) {
+  <p class="message">Evento não encontrado. <a routerLink="/eventos">Voltar aos eventos</a></p>
+} @else if (!script()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (!script()!.content) {
+  <p class="message">Este evento ainda não tem roteiro. <a [routerLink]="['/eventos', id(), 'roteiro']">Escrever o roteiro</a></p>
+}
+
+<app-script-document [style.--reading-scale]="scale()" (ready)="onReady($event)" />
+
+@if (live(); as s) {
+  @if (currentUser.canControlLive()) {
+    <footer class="controls" aria-label="Controles">
+      <button mat-stroked-button (click)="send('PREVIOUS')" [disabled]="busy()" matTooltip="Anterior (PageUp)"><mat-icon>skip_previous</mat-icon>Anterior</button>
+      <button mat-stroked-button (click)="send('REST')" [disabled]="busy() || s.status === 'REST'" matTooltip="Tela de descanso (Esc)"><mat-icon>wallpaper</mat-icon>Descanso</button>
+      <button mat-stroked-button (click)="togglePause()" [disabled]="busy() || !canPause()"><mat-icon>{{ s.status === 'PAUSED' ? 'play_arrow' : 'pause' }}</mat-icon>{{ s.status === 'PAUSED' ? 'Continuar' : 'Pausar' }}</button>
+      <button mat-flat-button class="go" (click)="send('NEXT')" [disabled]="busy()" matTooltip="Próximo (PageDown)">Próximo<mat-icon iconPositionEnd>skip_next</mat-icon></button>
+    </footer>
+  }
+}

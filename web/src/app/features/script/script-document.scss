@@ -1,0 +1,408 @@
+.script-sheet {
+  --paper: #fff;
+  --ink: #1f1f1f;
+  --ink-soft: #5f6368;
+  --line: #dadce0;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 21cm;
+  margin: 0 auto;
+  padding: 2cm;
+  min-height: 29.7cm;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+  font-size: 12pt;
+  line-height: 1.5;
+
+  // Reading during the event: follows the app's theme (dark backstage) and the chosen letter size.
+  &.reading {
+    --paper: var(--mat-sys-surface);
+    --ink: var(--mat-sys-on-surface);
+    --ink-soft: var(--mat-sys-on-surface-variant);
+    --line: var(--mat-sys-outline-variant);
+
+    color-scheme: inherit;
+    max-width: 60rem;
+    min-height: 0;
+    padding: 1rem 1.5rem 70vh;
+    border: 0;
+    box-shadow: none;
+    font-size: calc(1.25rem * var(--reading-scale, 1));
+  }
+
+  .ProseMirror {
+    outline: none;
+    min-height: 100%;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  &:not(.reading) .ProseMirror {
+    min-height: 25cm;
+  }
+
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0.8em 0 0.4em;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: 2em;
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 1.5em;
+  }
+
+  h3 {
+    font-size: 1.2em;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0.6em;
+    padding-left: 1.6em;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  ul[data-type='taskList'] {
+    list-style: none;
+    padding-left: 0.2em;
+
+    li {
+      display: flex;
+      gap: 0.5em;
+
+      > div {
+        flex: 1;
+      }
+    }
+  }
+
+  blockquote {
+    margin: 0 0 0.6em;
+    padding-left: 1em;
+    border-left: 3px solid var(--line);
+    color: var(--ink-soft);
+  }
+
+  a {
+    color: #0b57d0;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+
+    &.ProseMirror-selectednode {
+      outline: 2px solid #0b57d0;
+    }
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1em 0;
+  }
+
+  .tableWrapper {
+    overflow-x: auto;
+    margin-bottom: 0.6em;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    position: relative;
+    border: 1px solid var(--line);
+    padding: 0.3em 0.5em;
+    vertical-align: top;
+    text-align: left;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  th {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+
+  .selectedCell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(11 87 208 / 14%);
+    pointer-events: none;
+  }
+
+  .column-resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #0b57d0;
+    pointer-events: none;
+  }
+
+  .note {
+    margin: 0 0 0.6em;
+    padding: 0.5em 0.8em;
+    border-left: 4px solid #e0a100;
+    background: color-mix(in srgb, #e0a100 14%, transparent);
+    font-size: 0.9em;
+
+    &::before {
+      content: 'Nota para a equipe';
+      display: block;
+      font-size: 0.75em;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .page-break {
+    margin: 1.2em 0;
+    border-top: 2px dashed var(--line);
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+
+    &::after {
+      content: 'Quebra de página';
+    }
+
+    &.ProseMirror-selectednode {
+      border-color: #0b57d0;
+    }
+  }
+
+  &.reading .page-break {
+    display: none;
+  }
+
+  .is-editor-empty:first-child::before,
+  .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--ink-soft);
+    pointer-events: none;
+  }
+
+  .cue {
+    --cue: #0b57d0;
+
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0.6em 0;
+    padding: 0.45em 0.7em;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--cue) 45%, transparent);
+    background: color-mix(in srgb, var(--cue) 10%, var(--paper));
+    font-family: Roboto, sans-serif;
+    font-size: max(0.85em, 14px);
+    line-height: 1.35;
+    cursor: grab;
+
+    &.ProseMirror-selectednode {
+      outline: 2px solid var(--cue);
+    }
+  }
+
+  &.reading .cue {
+    cursor: default;
+  }
+
+  .cue-icon {
+    color: var(--cue);
+    flex: none;
+  }
+
+  .cue-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+  }
+
+  .cue-kind {
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .cue-title {
+    font-weight: 500;
+  }
+
+  .cue-detail {
+    font-size: 0.9em;
+    color: var(--ink-soft);
+  }
+
+  .cue-button {
+    flex: none;
+    border: 0;
+    padding: 0.3rem;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 1.15rem;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+  }
+
+  .cue-scene {
+    --cue: #6b3fa0;
+
+    margin-top: 1.4em;
+    border-width: 0 0 2px;
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.3em;
+  }
+
+  .cue-media {
+    --cue: #00796b;
+  }
+
+  .cue-effect {
+    --cue: #b3261e;
+  }
+
+  .cue-background {
+    --cue: #a15c00;
+  }
+
+  .cue-slide {
+    --cue: #5f6368;
+  }
+
+  // Following the event: what is done fades and is ticked; the current part stands out.
+  .seg-done {
+    opacity: 0.45;
+  }
+
+  .cue.seg-done::after {
+    content: 'Feito ✓';
+    flex: none;
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+
+  .seg-current {
+    --now: color-mix(in srgb, var(--mat-sys-primary) 14%, var(--paper));
+
+    background: var(--now);
+    box-shadow: -0.6rem 0 0 var(--now), -0.85rem 0 0 var(--mat-sys-primary);
+  }
+
+  // Coming into view, the start of the part is a little below the top, after the end of the last one.
+  &.reading > .ProseMirror > * {
+    scroll-margin-top: 30vh;
+  }
+
+  // One continuous block while its paragraphs are read.
+  p.seg-current {
+    margin-bottom: 0;
+    padding-bottom: 0.6em;
+  }
+
+  .cue.seg-current::after,
+  .cue.seg-scene::after,
+  .cue.seg-next::after {
+    flex: none;
+    font-size: 0.8em;
+    font-weight: 500;
+    color: var(--cue);
+  }
+
+  .cue.seg-current::after {
+    content: 'Agora';
+  }
+
+  .cue.seg-scene::after {
+    content: 'Cena atual';
+  }
+
+  .cue.seg-next::after {
+    content: 'A seguir';
+  }
+}
+
+// On a dark background the kinds' colours need more light.
+@media (prefers-color-scheme: dark) {
+  .script-sheet.reading {
+    .cue-scene {
+      --cue: #cfb2f2;
+    }
+
+    .cue-song {
+      --cue: #a8c7fa;
+    }
+
+    .cue-media {
+      --cue: #7fd4c8;
+    }
+
+    .cue-effect {
+      --cue: #f2b8b5;
+    }
+
+    .cue-background {
+      --cue: #f5c078;
+    }
+
+    .cue-slide {
+      --cue: #c4c7c5;
+    }
+
+    a {
+      color: #a8c7fa;
+    }
+
+    // Text highlighted or coloured for white paper stays readable.
+    mark {
+      color: #1f1f1f !important; // the editor writes "inherit" on the element
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .script-sheet:not(.reading) {
+    padding: 1rem;
+  }
+}

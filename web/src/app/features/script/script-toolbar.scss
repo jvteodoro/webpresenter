@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  --mdc-icon-button-state-layer-size: 36px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.row button.mat-mdc-icon-button {
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+}
+
+.cues {
+  gap: 0.4rem;
+}
+
+.on {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.divider {
+  width: 1px;
+  height: 1.4rem;
+  margin: 0 0.35rem;
+  background: var(--mat-sys-outline-variant);
+}
+
+select {
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--mat-sys-outline-variant);
+  }
+
+  option {
+    background: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+// On phones the rows scroll sideways instead of covering the text.
+@media (max-width: 700px) {
+  .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+
+    > * {
+      flex: none;
+    }
+  }
+}

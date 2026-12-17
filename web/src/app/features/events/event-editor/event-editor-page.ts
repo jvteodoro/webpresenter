@@ -145,6 +145,9 @@ export class EventEditorPage {
     if (item.type === 'SONG') {
       return 'queue_music';
     }
+    if (item.type === 'NARRATION') {
+      return 'record_voice_over';
+    }
     return item.type === 'SLIDE' ? 'text_fields' : item.media?.kind ? MEDIA_KIND_ICONS[item.media.kind] : 'help';
   }
 

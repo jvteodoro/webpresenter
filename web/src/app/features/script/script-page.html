@@ -1,0 +1,90 @@
+@if (loadError()) {
+  <p class="error">Evento não encontrado. <a routerLink="/eventos">Voltar aos eventos</a></p>
+}
+<header class="page-header" [class.hidden]="!script()">
+  <a mat-icon-button [routerLink]="['/eventos', id()]" aria-label="Voltar ao evento"><mat-icon>arrow_back</mat-icon></a>
+  <div class="titles">
+    <h1>{{ script()?.title }}</h1>
+    <div class="meta">
+      Roteiro
+      @if (script()?.startsAt; as date) { · {{ date | date: "EEEE, d 'de' MMMM 'às' HH:mm" }} }
+      @if (canEdit()) {
+        · <span class="save-state" role="status" [class.bad]="saveState() === 'offline' || saveState() === 'conflict'">
+          @switch (saveState()) {
+            @case ('saved') { {{ script()?.version === null ? 'Ainda sem alterações' : 'Salvo' }} }
+            @case ('pending') { Editando… }
+            @case ('saving') { Salvando… }
+            @case ('offline') { Não salvo: tentando de novo. Uma cópia está neste computador. }
+            @case ('conflict') { Não salvo }
+          }
+        </span>
+      }
+    </div>
+  </div>
+  <div class="actions">
+    <button mat-stroked-button [matMenuTriggerFor]="exportMenu" [disabled]="exporting()"><mat-icon>download</mat-icon>{{ exporting() ? 'Exportando…' : 'Exportar' }}</button>
+    <mat-menu #exportMenu="matMenu">
+      <button mat-menu-item (click)="export('pdf')"><mat-icon>picture_as_pdf</mat-icon>PDF (.pdf)</button>
+      <button mat-menu-item (click)="export('docx')"><mat-icon>description</mat-icon>Word (.docx)</button>
+      <button mat-menu-item (click)="export('html')"><mat-icon>html</mat-icon>Página da web (.html)</button>
+      <button mat-menu-item (click)="export('md')"><mat-icon>markdown</mat-icon>Markdown (.md)</button>
+      <button mat-menu-item (click)="export('txt')"><mat-icon>article</mat-icon>Texto sem formatação (.txt)</button>
+    </mat-menu>
+    <button mat-stroked-button (click)="export('print')" [disabled]="exporting()"><mat-icon>print</mat-icon>Imprimir</button>
+    @if (canEdit() && !script()?.current) {
+      <button mat-stroked-button (click)="prepare()" [disabled]="preparing()" matTooltip="Torna este o evento atual: os players baixam as mídias"><mat-icon>cast</mat-icon>Preparar nos players</button>
+    }
+    <a mat-flat-button [routerLink]="['/eventos', id(), 'roteiro', 'ao-vivo']"><mat-icon>play_circle</mat-icon>Acompanhar ao vivo</a>
+  </div>
+</header>
+
+@if (saveState() === 'conflict') {
+  <div class="banner" role="alert">
+    <mat-icon>group</mat-icon>
+    <span>Outra pessoa alterou este roteiro enquanto você escrevia. Qual versão fica?</span>
+    <button mat-stroked-button (click)="takeTheirs()">Ver a da outra pessoa</button>
+    <button mat-flat-button (click)="keepMine()">Manter a minha</button>
+  </div>
+}
+@if (draft(); as d) {
+  <div class="banner" role="alert">
+    <mat-icon>restore_page</mat-icon>
+    <span>Há um texto de {{ d.at | date: "d/MM 'às' HH:mm" }} que não chegou a ser salvo neste computador.</span>
+    <button mat-stroked-button (click)="discardDraft()">Descartar</button>
+    <button mat-flat-button (click)="recoverDraft()">Recuperar</button>
+  </div>
+}
+
+@if (!script() && !loadError()) { <mat-progress-bar mode="indeterminate" /> }
+
+@if (canEdit() !== null) {
+  @if (canEdit() && editor()) {
+    <app-script-toolbar class="toolbar" [editor]="editor()!" [revision]="revision()" (insertCue)="insertCue($event)" />
+  }
+  <div class="workspace">
+    <app-script-document class="document" [editable]="canEdit()!" (ready)="onReady($event)" (changed)="onChanged()"
+                         (touched)="revision.set(revision() + 1)" (editCue)="editCue($event)" />
+    <aside class="outline" aria-label="O que o evento terá">
+      <h2>No evento</h2>
+      @if (missing()) {
+        <p class="missing"><mat-icon>warning</mat-icon> {{ missing() }} {{ missing() === 1 ? 'marcador aponta' : 'marcadores apontam' }} para algo que saiu da biblioteca.</p>
+      }
+      <ol>
+        @for (s of script()?.segments ?? []; track s.key) {
+          <li [class.scene]="s.type === 'SCENE'" [class.gone]="!s.itemId">
+            <button type="button" (click)="goTo(s)">
+              <mat-icon>{{ s.itemId ? segmentIcons[s.type] : 'warning' }}</mat-icon><span>{{ s.title }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">Escreva a narração e insira cenas, músicas e mídias: cada uma vira um item do evento, na ordem do texto.</li>
+        }
+      </ol>
+      <p class="totals">
+        {{ totals().words }} palavras narradas (≈ {{ totals().narration }})<br />
+        {{ totals().media }} de música e mídia<br />
+        <strong>≈ {{ totals().all }} no total</strong>
+      </p>
+    </aside>
+  </div>
+}

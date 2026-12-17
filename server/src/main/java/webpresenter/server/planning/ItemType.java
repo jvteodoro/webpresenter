@@ -20,5 +20,10 @@ public enum ItemType {
      * Not presented: a variable slot of a liturgy template ("Hino escola sabatina 1"), to be
      * replaced by the item chosen for this event.
      */
-    SLOT
+    SLOT,
+    /**
+     * A stretch of the event's script read aloud: a plain background on the output, with
+     * background music. Comes from the script (see {@link ScriptPlan}), never added by hand.
+     */
+    NARRATION
 }

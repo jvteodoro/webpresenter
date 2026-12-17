@@ -89,7 +89,40 @@ class EventItem {
     @Column(name = "slot_kind")
     private ItemSpec.SlotKind slotKind;
 
+    /** Kept by the event's script: its content and order are edited there. */
+    @Column(name = "from_script", nullable = false)
+    private boolean fromScript;
+
     protected EventItem() {}
+
+    static EventItem narration(PlannedEvent event, String excerpt) {
+        EventItem item = new EventItem(event, ItemType.NARRATION);
+        item.label = excerpt;
+        return item;
+    }
+
+    /** Gives a new item (not stored yet) a known id. */
+    EventItem withId(UUID id) {
+        this.id = id;
+        return this;
+    }
+
+    /** Takes what the script defines from another item of the same type; style and background stay. */
+    void takeContent(EventItem other) {
+        this.mediaId = other.mediaId;
+        this.slideTitle = other.slideTitle;
+        this.slideBody = other.slideBody;
+        this.songId = other.songId;
+        this.recordingId = other.recordingId;
+        this.sceneTitle = other.sceneTitle;
+        this.sceneStarts = other.sceneStarts;
+        this.sceneEnds = other.sceneEnds;
+        this.label = other.label;
+    }
+
+    void markFromScript() {
+        this.fromScript = true;
+    }
 
     static EventItem slot(PlannedEvent event, String label, ItemSpec.SlotKind kind) {
         EventItem item = new EventItem(event, ItemType.SLOT);
@@ -214,6 +247,7 @@ class EventItem {
     String timerSignals() { return timerSignals; }
     ItemSpec.SlotKind slotKind() { return slotKind; }
     String slideStyle() { return slideStyle; }
+    boolean fromScript() { return fromScript; }
 
     void setSlideStyle(String json) {
         this.slideStyle = json;

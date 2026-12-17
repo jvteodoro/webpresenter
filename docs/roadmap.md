@@ -222,3 +222,28 @@ given instrument) and choir rehearsal (one voice at a time).
   workers reach RabbitMQ and the media store through a relay listening on the VPN address only.
   Measured: the full separation of a 4:53 song takes 1 min 43 s on a GTX 1050 Ti (Demucs about
   30 s), against about 6 minutes on the server's CPU.
+
+## 8. Event script (cantatas, plays, programs with narration)
+
+Whoever directs the event writes one document, as in a word processor, and the event follows it.
+
+- **Document**: rich text (Tiptap/ProseMirror, kept as JSON in `event_script`, one per event) with
+  *cues* between the paragraphs: scene, song, media, background music, sound effect, text slide.
+  Notes for the team are part of the document but not narration.
+- **Event items**: each save rebuilds the items that come from the script (`ScriptPlan`). The text
+  between two cues is an item of type `NARRATION`; headings and notes are not read aloud, and with
+  scenes the text before the first one is the cover. Item ids are derived from the cue ids, so
+  items survive edits, also during the event. Items added by hand in the event stay after the
+  script item they follow; script items are changed only in the script. A cue whose file left the
+  library does not block saving: it is shown as missing and gives no item.
+- **Saving**: automatic, with an optimistic `version`; on a conflict the person chooses the
+  version. What could not be sent is kept in the browser and offered when the page opens again.
+- **Exports** (in the browser, from the JSON): PDF (also for printing), Word, HTML, Markdown, text.
+- **During the event** (`/eventos/:id/roteiro/ao-vivo`): the document marks what was presented, the
+  current part and the next, for everyone signed in, whoever controls the event. When a song or
+  media ends and narration follows, the narration starts by itself; a "next" pressed within 1.5 s
+  of that is ignored. On screen a narration shows only the background, so players need no update.
+- **Who edits**: administrators, AV technicians and worship leaders; musicians read and follow.
+
+Next: real-time co-editing, version history, and views for the other roles (cue sheet for the AV
+team, the singers' songs and entrances).

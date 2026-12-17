@@ -7,7 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { CurrentUser } from '../../core/auth/current-user';
-import { LiveAction, LiveItem, LivePlayer, LiveSlide, isTimeBased } from '../../core/live/live';
+import { LiveAction, LiveItem, LivePlayer, LiveSlide, isTimeBased, mediaProgress } from '../../core/live/live';
 import { LiveApi } from '../../core/live/live-api';
 import { LiveStream } from '../../core/live/live-stream';
 import { MEDIA_KIND_ICONS } from '../../core/media/media';
@@ -87,23 +87,10 @@ export class LivePage implements OnInit, OnDestroy {
   protected readonly statusLabel = computed(() => STATUS_LABELS[this.state()?.status ?? 'REST']);
   protected readonly canPause = computed(() => isTimeBased(this.onScreen()));
 
-  /** Position of the media on screen: the most advanced player playing it, moved forward locally. */
-  protected readonly progress = computed(() => {
-    const s = this.state();
-    const item = this.onScreen();
-    if (!s || !item || !isTimeBased(item)) {
-      return null;
-    }
-    const reports = s.players.filter((p) => p.online && p.itemId === item.id && p.durationMs > 0);
-    const best = reports.sort((a, b) => b.positionMs - a.positionMs)[0];
-    const duration = best?.durationMs || item.durationMs || 0;
-    if (!duration) {
-      return null;
-    }
-    const elapsed = s.status === 'PLAYING' ? this.now() - this.stream.receivedAt() : 0;
-    const position = Math.min(duration, (best?.positionMs ?? 0) + Math.max(0, elapsed));
-    return { position, duration, percent: (100 * position) / duration };
-  });
+  protected readonly progress = computed(() =>
+    mediaProgress(this.state(), this.onScreen(), this.stream.receivedAt(), this.now()));
+  /** The event has a script to follow. */
+  protected readonly hasScript = computed(() => !!this.state()?.items.some((i) => i.type === 'NARRATION'));
 
   ngOnInit(): void {
     this.stream.attach();
@@ -158,6 +145,9 @@ export class LivePage implements OnInit, OnDestroy {
     }
     if (item.type === 'SONG') {
       return 'queue_music';
+    }
+    if (item.type === 'NARRATION') {
+      return 'record_voice_over';
     }
     return item.type === 'SLIDE' ? 'text_fields' : item.kind ? MEDIA_KIND_ICONS[item.kind] : 'help';
   }

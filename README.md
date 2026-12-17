@@ -48,6 +48,14 @@ cd web && npm install && npm start
 2. **Eventos**: create the event, add media and text slides, order them, then **Preparar nos players**.
 3. **Ao vivo**: control the outputs (→ / PageDown next, ← / PageUp previous, Esc rest screen, P pause).
 
+### Writing the event's script (Roteiro)
+
+For a cantata or any program with narration: **Eventos → Novo roteiro** (or **Escrever roteiro** in
+an existing event). Write the narration and insert scenes, songs, media, background music and sound
+effects where they happen; the event's items are created and kept in that order. **Exportar** gives
+PDF, Word, HTML, Markdown or text, and **Acompanhar ao vivo** shows the document during the event,
+ticking what was done and highlighting the current part.
+
 ### Videos for the event (Diversos)
 
 The library's **Diversos** section holds videos for events. Two ways to fill it:

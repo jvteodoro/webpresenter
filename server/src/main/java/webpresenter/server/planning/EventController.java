@@ -36,12 +36,14 @@ class EventController {
     private static final String CAN_EDIT = "hasAnyRole('ADMIN', 'AV_TECHNICIAN', 'WORSHIP_LEADER')";
 
     private final PlanningService planning;
+    private final EventScriptRepository scripts;
     private final MediaCatalog catalog;
     private final SongCatalog songs;
     private final webpresenter.server.playlists.PlaylistCatalog playlists;
 
     EventController(PlanningService planning, MediaCatalog catalog, SongCatalog songs,
-            webpresenter.server.playlists.PlaylistCatalog playlists) {
+            webpresenter.server.playlists.PlaylistCatalog playlists, EventScriptRepository scripts) {
+        this.scripts = scripts;
         this.planning = planning;
         this.catalog = catalog;
         this.songs = songs;
@@ -50,7 +52,8 @@ class EventController {
 
     @GetMapping
     List<EventSummary> list() {
-        return planning.list().stream().map(EventSummary::of).toList();
+        var withScript = scripts.findAllEventIds();
+        return planning.list().stream().map(e -> EventSummary.of(e, withScript.contains(e.id()))).toList();
     }
 
     @PostMapping
@@ -110,6 +113,8 @@ class EventController {
             case CLOCK -> planning.addClock(id, request.label(), request.position());
             case SLOT -> throw new PlanningService.InvalidRequestException(
                     "variable slots come from liturgy templates");
+            case NARRATION -> throw new PlanningService.InvalidRequestException(
+                    "narrations come from the event's script");
             case TIMER -> {
                 if (request.timer() == null) {
                     throw new PlanningService.InvalidRequestException("timer settings are required for timers");
@@ -223,6 +228,8 @@ class EventController {
                     background(i.background()), i.label(), null);
             case SLOT -> new ItemView(i.id(), i.type(), i.label(), null, null, null, null, background(i.background()),
                     i.label(), null, i.slotKind());
+            case NARRATION -> new ItemView(i.id(), i.type(), i.label(), null, null, null, null,
+                    background(i.background()), null, null);
             case TIMER -> new ItemView(i.id(), i.type(), i.label() == null ? "Cronômetro" : i.label(), null, null, null,
                     null, background(i.background()), i.label(), new TimerView(i.timerMode(), i.timerTime(),
                             i.timerDurationSeconds(), planning.signals(i.timerSignals()).stream()
@@ -244,10 +251,11 @@ class EventController {
                 yield new ItemView(i.id(), i.type(), song.title(), null, null, song, null, background(i.background()), null, null);
             }
         }).map(view -> event.items().stream().filter(i -> i.id().equals(view.id())).findFirst()
-                .map(i -> view.withStyle(styleView(planning.style(i.slideStyle())))).orElse(view)).toList();
+                .map(i -> view.with(styleView(planning.style(i.slideStyle())), i.fromScript())).orElse(view)).toList();
         return new EventDetail(event.id(), event.title(), event.startsAt(), event.current(), items,
                 event.createdBy(), event.updatedAt(), background(event.background()), event.templateId(),
-                event.templateDate(), event.pendingSlots(), styleView(planning.style(event.slideStyle())));
+                event.templateDate(), event.pendingSlots(), styleView(planning.style(event.slideStyle())),
+                scripts.existsById(event.id()));
     }
 
     private StyleView styleView(webpresenter.server.songs.SlideStyle style) {
@@ -299,39 +307,41 @@ class EventController {
      * @param pendingSlots variable slots still to be filled
      */
     record EventSummary(UUID id, String title, Instant startsAt, boolean current, int itemCount, Instant updatedAt,
-            UUID templateId, java.time.LocalDate templateDate, long pendingSlots) {
-        static EventSummary of(PlannedEvent e) {
+            UUID templateId, java.time.LocalDate templateDate, long pendingSlots, boolean hasScript) {
+        static EventSummary of(PlannedEvent e, boolean hasScript) {
             return new EventSummary(e.id(), e.title(), e.startsAt(), e.current(), e.items().size(), e.updatedAt(),
-                    e.templateId(), e.templateDate(), e.pendingSlots());
+                    e.templateId(), e.templateDate(), e.pendingSlots(), hasScript);
         }
     }
 
     /** @param background the event's own background music, or null (platform default) */
     record EventDetail(UUID id, String title, Instant startsAt, boolean current, List<ItemView> items,
             String createdBy, Instant updatedAt, BackgroundView background, UUID templateId,
-            java.time.LocalDate templateDate, long pendingSlots, StyleView style) {}
+            java.time.LocalDate templateDate, long pendingSlots, StyleView style, boolean hasScript) {}
 
     /** @param background the item's (or scene's) own background music, or null (inherited) */
     /**
      * @param slotKind for a variable slot not filled yet: what it expects
      * @param style the item's own slide appearance (null fields inherit)
+     * @param fromScript content and order are edited in the event's script
      */
     record ItemView(UUID id, ItemType type, String title, MediaView media, SlideView slide, SongView song,
             SceneView scene, BackgroundView background, String label, TimerView timer, ItemSpec.SlotKind slotKind,
-            StyleView style) {
+            StyleView style, boolean fromScript) {
 
         ItemView(UUID id, ItemType type, String title, MediaView media, SlideView slide, SongView song,
                 SceneView scene, BackgroundView background, String label, TimerView timer) {
-            this(id, type, title, media, slide, song, scene, background, label, timer, null, null);
+            this(id, type, title, media, slide, song, scene, background, label, timer, null, null, false);
         }
 
         ItemView(UUID id, ItemType type, String title, MediaView media, SlideView slide, SongView song,
                 SceneView scene, BackgroundView background, String label, TimerView timer, ItemSpec.SlotKind slotKind) {
-            this(id, type, title, media, slide, song, scene, background, label, timer, slotKind, null);
+            this(id, type, title, media, slide, song, scene, background, label, timer, slotKind, null, false);
         }
 
-        ItemView withStyle(StyleView style) {
-            return new ItemView(id, type, title, media, slide, song, scene, background, label, timer, slotKind, style);
+        ItemView with(StyleView style, boolean fromScript) {
+            return new ItemView(id, type, title, media, slide, song, scene, background, label, timer, slotKind, style,
+                    fromScript);
         }
     }
 

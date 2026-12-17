@@ -1,10 +1,16 @@
 <header class="page-header">
   <h1>Eventos</h1>
   @if (currentUser.canEditEvents()) {
-    <button mat-flat-button (click)="create()">
-      <mat-icon>add</mat-icon>
-      Novo evento
-    </button>
+    <span class="actions">
+      <button mat-stroked-button (click)="create(true)">
+        <mat-icon>menu_book</mat-icon>
+        Novo roteiro
+      </button>
+      <button mat-flat-button (click)="create(false)">
+        <mat-icon>add</mat-icon>
+        Novo evento
+      </button>
+    </span>
   }
 </header>
 
@@ -25,6 +31,7 @@
             <span class="meta">
               @if (e.startsAt) { {{ e.startsAt | date: "EEEE, d 'de' MMMM 'às' HH:mm" }} · }
               {{ e.itemCount }} {{ e.itemCount === 1 ? 'item' : 'itens' }}
+              @if (e.hasScript) { · com roteiro }
               @if (e.pendingSlots) { · <span class="pending">{{ e.pendingSlots }} a preencher</span> }
             </span>
           </span>

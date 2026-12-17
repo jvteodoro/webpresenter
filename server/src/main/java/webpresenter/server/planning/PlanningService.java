@@ -107,7 +107,7 @@ class PlanningService implements PlannedEvents, MediaUsage {
     @Transactional
     PlannedEvent chooseRecording(UUID id, UUID itemId, UUID recordingId) {
         PlannedEvent event = find(id);
-        EventItem item = event.item(itemId);
+        EventItem item = handMade(event.item(itemId));
         requireRecording(item.songId(), recordingId);
         item.chooseRecording(recordingId);
         event.touch(clock.instant());
@@ -125,7 +125,7 @@ class PlanningService implements PlannedEvents, MediaUsage {
     @Transactional
     PlannedEvent editSlide(UUID id, UUID itemId, String title, String body) {
         PlannedEvent event = find(id);
-        event.item(itemId).editSlide(title.strip(), body == null ? "" : body.strip());
+        handMade(event.item(itemId)).editSlide(title.strip(), body == null ? "" : body.strip());
         event.touch(clock.instant());
         changed(event);
         return loaded(event);
@@ -247,12 +247,34 @@ class PlanningService implements PlannedEvents, MediaUsage {
                 }
                 yield EventItem.slot(event, spec.label().strip(), spec.slotKind());
             }
+            case NARRATION -> throw new InvalidRequestException("narrations come from the event's script");
         };
         if (spec.background() != null) {
             validate(spec.background());
             item.setBackground(spec.background());
         }
         return item;
+    }
+
+    /** Builds (and validates) the item of a script entry. */
+    EventItem scriptItem(PlannedEvent event, UUID id, ScriptPlan.Entry entry) {
+        validate(entry.background());
+        EventItem item = entry.type() == ItemType.NARRATION ? EventItem.narration(event, entry.title())
+                : build(event, new ItemSpec(entry.type(), entry.mediaId(), entry.title(), entry.body(), entry.songId(),
+                        entry.recordingId(), entry.title(), entry.starts(), entry.ends(), null, null, null, null));
+        return item.withId(id);
+    }
+
+    /** Refuses changes to what the script defines, which the next save of the script would undo. */
+    private static EventItem handMade(EventItem item) {
+        if (item.fromScript()) {
+            throw editInScript();
+        }
+        return item;
+    }
+
+    static InvalidRequestException editInScript() {
+        return new InvalidRequestException("este item vem do roteiro; altere-o no roteiro do evento");
     }
 
     /** Replaces a variable slot with the item chosen for this event (it must be of the expected kind). */
@@ -397,7 +419,7 @@ class PlanningService implements PlannedEvents, MediaUsage {
     @Transactional
     PlannedEvent editScene(UUID id, UUID itemId, String title, java.time.LocalTime starts, java.time.LocalTime ends) {
         PlannedEvent event = find(id);
-        event.item(itemId).editScene(title.strip(), starts, ends);
+        handMade(event.item(itemId)).editScene(title.strip(), starts, ends);
         event.touch(clock.instant());
         changed(event);
         return loaded(event);
@@ -451,7 +473,7 @@ class PlanningService implements PlannedEvents, MediaUsage {
         return event;
     }
 
-    private void changed(PlannedEvent event) {
+    void changed(PlannedEvent event) {
         if (event.current()) {
             events.publishEvent(new CurrentEventChanged(event.id()));
         }

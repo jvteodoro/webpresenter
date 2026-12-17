@@ -1,3 +1,4 @@
+import type { ScriptPage } from './features/script/script-page';
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { CurrentUser } from './core/auth/current-user';
@@ -33,6 +34,17 @@ export const routes: Routes = [
     path: 'eventos/:id',
     title: 'Evento · webpresenter',
     loadComponent: () => import('./features/events/event-editor/event-editor-page').then((m) => m.EventEditorPage),
+  },
+  {
+    path: 'eventos/:id/roteiro',
+    title: 'Roteiro · webpresenter',
+    loadComponent: () => import('./features/script/script-page').then((m) => m.ScriptPage),
+    canDeactivate: [(page: ScriptPage) => page.flush()],
+  },
+  {
+    path: 'eventos/:id/roteiro/ao-vivo',
+    title: 'Acompanhar roteiro · webpresenter',
+    loadComponent: () => import('./features/script/script-follow-page').then((m) => m.ScriptFollowPage),
   },
   {
     path: 'musicas',

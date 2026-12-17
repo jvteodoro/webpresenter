@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+
+.bar {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container);
+  overflow: hidden;
+}
+
+.now,
+.next,
+.remaining {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.now {
+  flex: 2 1 12rem;
+
+  strong {
+    font-size: 1.15rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.next {
+  flex: 1 1 10rem;
+
+  .text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.label {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.remaining {
+  strong {
+    font-size: 1.5rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  &.soon strong {
+    color: var(--mat-sys-error);
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.offline {
+  color: var(--mat-sys-error);
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.message {
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.controls {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 5;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
+
+  button {
+    white-space: nowrap;
+  }
+
+  .go {
+    min-width: 8rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .bar {
+    top: 56px;
+  }
+
+  .controls {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    transform: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--mat-sys-corner-large);
+
+    .go {
+      flex: 1 1 100%;
+      order: -1;
+      min-height: 3rem;
+    }
+  }
+}

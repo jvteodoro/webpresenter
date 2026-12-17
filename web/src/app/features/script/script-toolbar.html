@@ -1,0 +1,95 @@
+@let s = at();
+<div class="row" role="toolbar" aria-label="Formatação">
+  <button mat-icon-button [disabled]="!s.undo" (click)="chain().undo().run()" aria-label="Desfazer" matTooltip="Desfazer (Ctrl+Z)"><mat-icon>undo</mat-icon></button>
+  <button mat-icon-button [disabled]="!s.redo" (click)="chain().redo().run()" aria-label="Refazer" matTooltip="Refazer (Ctrl+Shift+Z)"><mat-icon>redo</mat-icon></button>
+  <span class="divider"></span>
+  <select class="style" aria-label="Estilo do parágrafo" [value]="s.heading" (change)="setHeading(+$any($event.target).value)">
+    <option value="0" [selected]="s.heading === 0">Texto normal</option>
+    <option value="1" [selected]="s.heading === 1">Título 1</option>
+    <option value="2" [selected]="s.heading === 2">Título 2</option>
+    <option value="3" [selected]="s.heading === 3">Título 3</option>
+  </select>
+  <select class="font" aria-label="Fonte" (change)="setFont($any($event.target).value)">
+    @for (f of fonts; track f.label) { <option [value]="f.value" [selected]="f.value === s.font">{{ f.label }}</option> }
+  </select>
+  <select class="size" aria-label="Tamanho da fonte" (change)="setSize($any($event.target).value)">
+    @if (!sizes.includes(s.size)) { <option [value]="s.size" selected>{{ s.size }}</option> }
+    @for (n of sizes; track n) { <option [value]="n" [selected]="n === s.size">{{ n }}</option> }
+  </select>
+  <span class="divider"></span>
+  <button mat-icon-button [class.on]="s.bold" [attr.aria-pressed]="s.bold" (click)="chain().toggleBold().run()" aria-label="Negrito" matTooltip="Negrito (Ctrl+B)"><mat-icon>format_bold</mat-icon></button>
+  <button mat-icon-button [class.on]="s.italic" [attr.aria-pressed]="s.italic" (click)="chain().toggleItalic().run()" aria-label="Itálico" matTooltip="Itálico (Ctrl+I)"><mat-icon>format_italic</mat-icon></button>
+  <button mat-icon-button [class.on]="s.underline" [attr.aria-pressed]="s.underline" (click)="chain().toggleUnderline().run()" aria-label="Sublinhado" matTooltip="Sublinhado (Ctrl+U)"><mat-icon>format_underlined</mat-icon></button>
+  <button mat-icon-button [class.on]="s.strike" [attr.aria-pressed]="s.strike" (click)="chain().toggleStrike().run()" aria-label="Tachado" matTooltip="Tachado"><mat-icon>format_strikethrough</mat-icon></button>
+  <button mat-icon-button [matMenuTriggerFor]="colorMenu" [matMenuTriggerRestoreFocus]="false" aria-label="Cor do texto" matTooltip="Cor do texto"><mat-icon>format_color_text</mat-icon></button>
+  <mat-menu #colorMenu="matMenu">
+    <div class="swatches">
+      @for (c of textColors; track c) {
+        <button type="button" class="swatch" [style.background]="c" [attr.aria-label]="'Cor ' + c" (click)="chain().setColor(c).run()"></button>
+      }
+    </div>
+    <button mat-menu-item (click)="chain().unsetColor().run()">Cor padrão</button>
+  </mat-menu>
+  <button mat-icon-button [matMenuTriggerFor]="markerMenu" [matMenuTriggerRestoreFocus]="false" aria-label="Marca-texto" matTooltip="Marca-texto"><mat-icon>format_ink_highlighter</mat-icon></button>
+  <mat-menu #markerMenu="matMenu">
+    <div class="swatches">
+      @for (c of markerColors; track c) {
+        <button type="button" class="swatch" [style.background]="c" [attr.aria-label]="'Marca-texto ' + c" (click)="chain().setHighlight({ color: c }).run()"></button>
+      }
+    </div>
+    <button mat-menu-item (click)="chain().unsetHighlight().run()">Sem marca-texto</button>
+  </mat-menu>
+  <span class="divider"></span>
+  <button mat-icon-button [matMenuTriggerFor]="alignMenu" [matMenuTriggerRestoreFocus]="false" aria-label="Alinhamento" matTooltip="Alinhamento"><mat-icon>{{ alignIcon() }}</mat-icon></button>
+  <mat-menu #alignMenu="matMenu">
+    <button mat-menu-item (click)="chain().setTextAlign('left').run()"><mat-icon>format_align_left</mat-icon>À esquerda</button>
+    <button mat-menu-item (click)="chain().setTextAlign('center').run()"><mat-icon>format_align_center</mat-icon>Centralizado</button>
+    <button mat-menu-item (click)="chain().setTextAlign('right').run()"><mat-icon>format_align_right</mat-icon>À direita</button>
+    <button mat-menu-item (click)="chain().setTextAlign('justify').run()"><mat-icon>format_align_justify</mat-icon>Justificado</button>
+  </mat-menu>
+  <button mat-icon-button [matMenuTriggerFor]="spacingMenu" [matMenuTriggerRestoreFocus]="false" aria-label="Espaçamento entre linhas" matTooltip="Espaçamento entre linhas"><mat-icon>format_line_spacing</mat-icon></button>
+  <mat-menu #spacingMenu="matMenu">
+    <button mat-menu-item (click)="setLineHeight('1.15')">Simples</button>
+    <button mat-menu-item (click)="setLineHeight(null)">1,5 (padrão)</button>
+    <button mat-menu-item (click)="setLineHeight('2')">Duplo</button>
+    <button mat-menu-item (click)="setLineHeight('2.5')">2,5</button>
+  </mat-menu>
+  <button mat-icon-button [class.on]="s.bullets" (click)="chain().toggleBulletList().run()" aria-label="Lista com marcadores" matTooltip="Lista com marcadores"><mat-icon>format_list_bulleted</mat-icon></button>
+  <button mat-icon-button [class.on]="s.numbers" (click)="chain().toggleOrderedList().run()" aria-label="Lista numerada" matTooltip="Lista numerada"><mat-icon>format_list_numbered</mat-icon></button>
+  <button mat-icon-button [class.on]="s.tasks" (click)="chain().toggleTaskList().run()" aria-label="Lista de tarefas" matTooltip="Lista de tarefas"><mat-icon>checklist</mat-icon></button>
+  <button mat-icon-button [class.on]="s.quote" (click)="chain().toggleBlockquote().run()" aria-label="Citação" matTooltip="Citação"><mat-icon>format_quote</mat-icon></button>
+  <span class="divider"></span>
+  <button mat-icon-button [class.on]="s.link" (click)="editLink()" [attr.aria-label]="s.link ? 'Remover link' : 'Inserir link'" [matTooltip]="s.link ? 'Remover link' : 'Inserir link'"><mat-icon>{{ s.link ? 'link_off' : 'link' }}</mat-icon></button>
+  <button mat-icon-button (click)="picture.click()" aria-label="Inserir imagem" matTooltip="Inserir imagem no documento"><mat-icon>add_photo_alternate</mat-icon></button>
+  <input #picture type="file" accept="image/*" multiple hidden (change)="pickPictures($event)" />
+  <button mat-icon-button [class.on]="s.table" [matMenuTriggerFor]="tableMenu" [matMenuTriggerRestoreFocus]="false" aria-label="Tabela" matTooltip="Tabela"><mat-icon>table</mat-icon></button>
+  <mat-menu #tableMenu="matMenu">
+    @if (!s.table) {
+      <button mat-menu-item (click)="chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()">Inserir tabela 3 × 3</button>
+      <button mat-menu-item (click)="chain().insertTable({ rows: 5, cols: 2, withHeaderRow: true }).run()">Inserir tabela 2 × 5</button>
+    } @else {
+      <button mat-menu-item (click)="chain().addRowAfter().run()">Linha abaixo</button>
+      <button mat-menu-item (click)="chain().addRowBefore().run()">Linha acima</button>
+      <button mat-menu-item (click)="chain().addColumnAfter().run()">Coluna à direita</button>
+      <button mat-menu-item (click)="chain().addColumnBefore().run()">Coluna à esquerda</button>
+      <button mat-menu-item (click)="chain().mergeOrSplit().run()">Mesclar ou dividir células</button>
+      <button mat-menu-item (click)="chain().toggleHeaderRow().run()">Linha de cabeçalho</button>
+      <button mat-menu-item (click)="chain().deleteRow().run()">Excluir linha</button>
+      <button mat-menu-item (click)="chain().deleteColumn().run()">Excluir coluna</button>
+      <button mat-menu-item (click)="chain().deleteTable().run()">Excluir tabela</button>
+    }
+  </mat-menu>
+  <button mat-icon-button (click)="chain().setHorizontalRule().run()" aria-label="Linha horizontal" matTooltip="Linha horizontal"><mat-icon>horizontal_rule</mat-icon></button>
+  <button mat-icon-button (click)="chain().insertContent({ type: 'pageBreak' }).run()" aria-label="Quebra de página" matTooltip="Quebra de página (PDF e impressão)"><mat-icon>insert_page_break</mat-icon></button>
+  <button mat-icon-button (click)="chain().unsetAllMarks().run()" aria-label="Limpar formatação" matTooltip="Limpar formatação"><mat-icon>format_clear</mat-icon></button>
+</div>
+<div class="row cues" role="toolbar" aria-label="Inserir no evento">
+  @for (kind of cueOrder; track kind) {
+    <button mat-stroked-button [class]="'insert-' + kind.toLowerCase()" (click)="insertCue.emit(kind)">
+      <mat-icon>{{ cueKinds[kind].icon }}</mat-icon>{{ cueKinds[kind].label }}
+    </button>
+  }
+  <button mat-stroked-button [class.on]="s.note" (click)="toggleNote()" matTooltip="Orientação para a equipe; não conta como narração">
+    <mat-icon>sticky_note_2</mat-icon>{{ s.note ? 'Tirar da nota' : 'Nota para a equipe' }}
+  </button>
+</div>

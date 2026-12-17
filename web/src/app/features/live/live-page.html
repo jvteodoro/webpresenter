@@ -14,6 +14,9 @@
       <span class="eyebrow">Ao vivo</span>
       <h1>{{ s.title }}</h1>
     </div>
+    @if (hasScript()) {
+      <a mat-stroked-button class="script-link" [routerLink]="['/eventos', s.eventId, 'roteiro', 'ao-vivo']"><mat-icon>menu_book</mat-icon>Acompanhar pelo roteiro</a>
+    }
     <span class="connection" [class.open]="streamStatus() === 'open'"
           [matTooltip]="streamStatus() === 'open' ? 'Atualizações em tempo real' : 'Reconectando ao servidor…'">
       <span class="dot"></span>
@@ -137,6 +140,7 @@
               <span class="item-title">{{ item.title }}</span>
               <span class="item-meta">
                 @if (item.type === 'SLIDE') { Slide }
+                @else if (item.type === 'NARRATION') { Narração }
                 @else if (item.type === 'CLOCK') { Relógio }
                 @else if (item.type === 'TIMER') { Cronômetro }
                 @else if (item.type === 'SONG') { Música@if (item.durationMs) { · {{ item.durationMs | duration }} } }

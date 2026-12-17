@@ -37,16 +37,17 @@ export class EventsPage {
     });
   }
 
-  protected create(): void {
+  /** @param script starts by writing the script, which makes the event's items */
+  protected create(script: boolean): void {
     this.dialog
-      .open<EventDialog, EventDialogData, EventInput>(EventDialog, { data: { heading: 'Novo evento', value: null } })
+      .open<EventDialog, EventDialogData, EventInput>(EventDialog, { data: { heading: script ? 'Novo roteiro' : 'Novo evento', value: null } })
       .afterClosed()
       .pipe(
         filter((input): input is EventInput => !!input),
         switchMap((input) => this.api.create(input)),
       )
       .subscribe({
-        next: (event) => void this.router.navigate(['/eventos', event.id]),
+        next: (event) => void this.router.navigate(['/eventos', event.id, ...(script ? ['roteiro'] : [])]),
         error: (e: HttpErrorResponse) => this.snackBar.open(`Não foi possível criar (${e.status}).`, 'OK', { duration: 4000 }),
       });
   }

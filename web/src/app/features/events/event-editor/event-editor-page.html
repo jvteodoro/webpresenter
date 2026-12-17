@@ -17,6 +17,9 @@
         · <span class="event-background"><mat-icon inline>graphic_eq</mat-icon> {{ e.background ? e.background.name : 'fundo musical padrão' }}</span>
       </div>
     </div>
+    @if (canEdit() || e.hasScript) {
+      <a mat-stroked-button [routerLink]="['/eventos', e.id, 'roteiro']"><mat-icon>menu_book</mat-icon>{{ e.hasScript ? 'Abrir roteiro' : 'Escrever roteiro' }}</a>
+    }
     @if (canEdit()) {
       <button mat-icon-button [matMenuTriggerFor]="eventMenu" aria-label="Opções do evento"><mat-icon>more_vert</mat-icon></button>
       <mat-menu #eventMenu="matMenu" xPosition="before">
@@ -114,14 +117,17 @@
     @if (saving()) {
       <mat-progress-bar mode="indeterminate" class="saving" />
     }
+    @if (e.hasScript) {
+      <p class="from-script" role="note"><mat-icon>menu_book</mat-icon> Este evento segue o roteiro: cenas, narrações, músicas e mídias são alteradas lá. O que você adicionar aqui fica entre elas.</p>
+    }
 
     @if (e.items.length === 0) {
       <p class="empty">Nenhum item ainda. Adicione mídias da biblioteca ou slides de texto.</p>
     } @else {
       <ol class="items" cdkDropList [cdkDropListDisabled]="!canEdit() || saving()" (cdkDropListDropped)="drop($event)">
         @for (item of e.items; track item.id; let i = $index) {
-          <li class="item" [class.scene]="item.type === 'SCENE'" [class.slot]="item.type === 'SLOT'" cdkDrag [attr.aria-label]="item.type === 'SCENE' ? 'Cena ' + item.title : item.title">
-            @if (canEdit()) {
+          <li class="item" [class.scene]="item.type === 'SCENE'" [class.slot]="item.type === 'SLOT'" cdkDrag [cdkDragDisabled]="!!item.fromScript" [attr.aria-label]="item.type === 'SCENE' ? 'Cena ' + item.title : item.title">
+            @if (canEdit() && !item.fromScript) {
               <mat-icon class="handle" cdkDragHandle aria-label="Arrastar para reordenar">drag_indicator</mat-icon>
             }
             <span class="position">{{ item.type === 'SCENE' ? '' : positions().get(item.id) }}</span>
@@ -153,6 +159,7 @@
             <span class="item-meta">
               @if (item.type === 'SLOT') { }
               @else if (item.type === 'SCENE') { Cena }
+              @else if (item.type === 'NARRATION') { Narração }
               @else if (item.type === 'CLOCK') { Relógio }
               @else if (item.type === 'TIMER') { Cronômetro }
               @else if (item.type === 'SLIDE') { Slide }
@@ -161,7 +168,7 @@
             </span>
             @if (canEdit()) {
               <span class="item-actions">
- @if (item.type === 'SONG' && item.song) {
+ @if (item.type === 'SONG' && item.song && !item.fromScript) {
                   <button mat-icon-button aria-label="Gravação da música" matTooltip="Como apresentar" [disabled]="saving()" [matMenuTriggerFor]="recordingMenu">
                     <mat-icon>tune</mat-icon>
                   </button>
@@ -178,7 +185,7 @@
                     </button>
                   </mat-menu>
                 }
-                @if (item.type === 'SLIDE') {
+                @if (item.type === 'SLIDE' && !item.fromScript) {
                   <button mat-icon-button aria-label="Editar slide" matTooltip="Editar slide" [disabled]="saving()" (click)="editSlide(item)">
                     <mat-icon>edit</mat-icon>
                   </button>
@@ -205,12 +212,12 @@
                     </button>
                   }
                 }
-                @if (item.type === 'SCENE') {
+                @if (item.type === 'SCENE' && !item.fromScript) {
                   <button mat-icon-button aria-label="Editar cena" matTooltip="Editar nome e horário" [disabled]="saving()" (click)="editScene(item)">
                     <mat-icon>edit</mat-icon>
                   </button>
                 }
-                @if (item.type === 'SONG' || item.type === 'SLIDE') {
+                @if (item.type === 'SONG' || item.type === 'SLIDE' || item.type === 'NARRATION') {
                   <button mat-icon-button aria-label="Aparência" matTooltip="Aparência do slide" [disabled]="saving()" (click)="chooseItemStyle(item)">
                     <mat-icon>palette</mat-icon>
                   </button>
@@ -218,9 +225,11 @@
                 <button mat-icon-button aria-label="Fundo musical" matTooltip="Fundo musical" [disabled]="saving()" (click)="chooseItemBackground(item)">
                   <mat-icon>graphic_eq</mat-icon>
                 </button>
-                <button mat-icon-button aria-label="Remover item" matTooltip="Remover do evento" [disabled]="saving()" (click)="removeItem(item)">
-                  <mat-icon>close</mat-icon>
-                </button>
+                @if (!item.fromScript) {
+                  <button mat-icon-button aria-label="Remover item" matTooltip="Remover do evento" [disabled]="saving()" (click)="removeItem(item)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
               </span>
             }
           </li>

@@ -24,6 +24,8 @@ export interface SongPickerData {
 export interface SongChoice {
   songId: string;
   recordingId: string | null;
+  /** The song chosen, when its recordings were shown (not for albums). */
+  song?: SongDetail;
 }
 
 /** Search a song, then choose how to present it: with one of its recordings or lyrics only. */
@@ -136,7 +138,7 @@ export class SongPickerDialog {
   protected confirm(): void {
     const song = this.selected();
     if (song) {
-      this.ref.close({ songId: song.id, recordingId: this.recordingId() });
+      this.ref.close({ songId: song.id, recordingId: this.recordingId(), song });
     }
   }
 }

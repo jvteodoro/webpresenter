@@ -58,6 +58,10 @@ class LiveService {
     private LiveState.Status status = LiveState.Status.REST;
     private Instant itemStartedAt;
     private long version;
+    /** When a narration started by itself (the item before it ended); null otherwise. */
+    private Instant narrationStartedAt;
+    /** "Next" right after that meant the item that just ended, not skipping the narration. */
+    private static final Duration NARRATION_GUARD = Duration.ofMillis(1500);
 
     private record Reported(Message.PlaybackState state, Instant at) {}
 
@@ -86,6 +90,10 @@ class LiveService {
     /** Inside a song on screen: the next slide. Otherwise (or after its last slide): the next item. */
     synchronized LiveState next() {
         requireEvent();
+        if (narrationStartedAt != null
+                && Duration.between(narrationStartedAt, clock.instant()).compareTo(NARRATION_GUARD) < 0) {
+            return snapshot(); // pressed for the end of the song: the narration is already there
+        }
         if (onSong() && slide + 1 < current().slides().size()) {
             return goToSlide(slide + 1);
         }
@@ -169,6 +177,7 @@ class LiveService {
     /** Back to the rest screen; "next" continues after the item that was on screen. */
     synchronized LiveState rest() {
         requireEvent();
+        narrationStartedAt = null;
         status = LiveState.Status.REST;
         slide = -1;
         itemStartedAt = null;
@@ -256,7 +265,8 @@ class LiveService {
         Message.PlaybackState state = event.state();
         playback.put(event.deviceId(), new Reported(state, clock.instant()));
         synchronized (this) {
-            // The first player to finish a video or audio brings the live state back to the rest screen.
+            // The first player to finish a video or audio brings the live state back to the rest screen
+            // (or to the narration that follows).
             if (state.status() == Message.PlaybackStatus.ENDED && index >= 0 && index < items.size()
                     && items.get(index).id().toString().equals(state.itemId())
                     && (status == LiveState.Status.PLAYING || status == LiveState.Status.PAUSED)) {
@@ -264,6 +274,13 @@ class LiveService {
                 itemStartedAt = null;
                 slide = -1;
                 log.info("item {} ended on player {}", state.itemId(), event.deviceId());
+                // The narration that follows starts by itself: its background music comes in and the
+                // script moves on without the operator.
+                if (index + 1 < items.size() && items.get(index + 1).type() == ItemType.NARRATION) {
+                    show(index + 1, null);
+                    narrationStartedAt = clock.instant();
+                    return;
+                }
             } else if (state.slide() != null && onSong() && current().id().toString().equals(state.itemId())
                     && state.slide() >= 0 && state.slide() < current().slides().size()) {
                 // Timed songs advance on the players; follow them so every web client sees the slide on screen.
@@ -281,6 +298,7 @@ class LiveService {
      * at that slide's cue.
      */
     private LiveState show(int target, Integer startSlide) {
+        narrationStartedAt = null;
         LiveState.Item item = items.get(target);
         index = target;
         slide = !item.song() ? -1 : startSlide != null ? startSlide : item.timed() ? -1 : 0;
@@ -375,6 +393,9 @@ class LiveService {
                     .withTimer(new LiveState.Timer(t.targetTime() == null ? null : t.targetTime().toString(),
                             t.durationSeconds() == null ? null : t.durationSeconds() * 1000L,
                             t.signals().stream().map(sig -> sig.beforeEndSeconds() * 1000L).toList()));
+        }
+        if (i.type() == ItemType.NARRATION) {
+            return new LiveState.Item(i.id(), i.type(), i.label(), null, null);
         }
         if (i.type() == ItemType.SLIDE) {
             return new LiveState.Item(i.id(), i.type(), i.slideTitle(), null, null);

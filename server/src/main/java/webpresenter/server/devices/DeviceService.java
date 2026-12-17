@@ -366,6 +366,11 @@ class DeviceService implements Players {
             return Optional.of(new Message.PlanItem(item.id().toString(), Message.ItemType.SLIDE, item.slideTitle(),
                     null, new Message.Slide(item.slideTitle(), item.slideBody())).withStyle(slideStyle(item.style())));
         }
+        if (item.type() == ItemType.NARRATION) {
+            // Players show it as a slide without text: the background, with the background music.
+            return Optional.of(new Message.PlanItem(item.id().toString(), Message.ItemType.SLIDE, item.label(),
+                    null, new Message.Slide("", "")).withStyle(slideStyle(item.style())));
+        }
         if (item.type() == ItemType.CLOCK) {
             // The clock's background and where it sits on that image (saved per image).
             var style = slideStyle(item.style());

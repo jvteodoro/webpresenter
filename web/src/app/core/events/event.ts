@@ -3,8 +3,9 @@ import { MediaKind } from '../media/media';
 import { BackgroundSource, BackgroundView } from '../audio/background';
 
 /** SCENE: a marker grouping the items after it (until the next scene); not presented. */
+/** NARRATION: a stretch of the event's script read aloud; a plain background on the output. */
 /** SLOT: a liturgy template's variable slot, to be filled for this event; not presented. */
-export type ItemType = 'MEDIA' | 'SLIDE' | 'SONG' | 'SCENE' | 'CLOCK' | 'TIMER' | 'SLOT';
+export type ItemType = 'MEDIA' | 'SLIDE' | 'SONG' | 'SCENE' | 'CLOCK' | 'TIMER' | 'SLOT' | 'NARRATION';
 
 export interface EventSummary {
   id: string;
@@ -17,6 +18,7 @@ export interface EventSummary {
   /** "YYYY-MM-DD" of the template's day. */
   templateDate: string | null;
   pendingSlots: number;
+  hasScript: boolean;
 }
 
 export interface EventItem {
@@ -36,6 +38,8 @@ export interface EventItem {
   slotKind?: 'SONG' | 'MEDIA' | 'SLIDE' | 'ANY' | null;
   /** The item's own slide appearance (null fields inherit the event's, then the song's). */
   style?: StyleView | null;
+  /** Content and order are edited in the event's script. */
+  fromScript?: boolean;
 }
 
 /** What is stored: absent/null fields inherit. */
@@ -108,6 +112,7 @@ export interface EventDetail {
   pendingSlots: number;
   /** The event's slide appearance (null fields: the songs' own). */
   style?: StyleView | null;
+  hasScript: boolean;
 }
 
 export interface EventInput {

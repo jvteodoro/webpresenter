@@ -93,7 +93,19 @@ class PlannedEvent {
         return item;
     }
 
+    /** Replaces the list of items (those of the script and the ones added by hand), in this order. */
+    void setItems(List<EventItem> wanted, Instant now) {
+        items.removeIf(i -> !wanted.contains(i));
+        wanted.stream().filter(i -> !items.contains(i)).forEach(items::add);
+        items.sort(java.util.Comparator.comparingInt(wanted::indexOf));
+        renumber();
+        touch(now);
+    }
+
     void removeItem(UUID itemId, Instant now) {
+        if (items.stream().anyMatch(i -> i.id().equals(itemId) && i.fromScript())) {
+            throw PlanningService.editInScript();
+        }
         if (!items.removeIf(i -> i.id().equals(itemId))) {
             throw new PlanningService.NotFoundException("item " + itemId + " not found in this event");
         }
@@ -110,6 +122,10 @@ class PlannedEvent {
     void reorder(List<UUID> itemIds, Instant now) {
         if (itemIds.size() != items.size() || !new HashSet<>(itemIds).equals(new HashSet<>(items.stream().map(EventItem::id).toList()))) {
             throw new PlanningService.InvalidRequestException("the new order must list every item of the event exactly once");
+        }
+        List<UUID> script = items.stream().filter(EventItem::fromScript).map(EventItem::id).toList();
+        if (!script.equals(itemIds.stream().filter(script::contains).toList())) {
+            throw PlanningService.editInScript();
         }
         items.sort((a, b) -> Integer.compare(itemIds.indexOf(a.id()), itemIds.indexOf(b.id())));
         renumber();

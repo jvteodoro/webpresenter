@@ -134,6 +134,7 @@ class LiturgyController {
             case CLOCK -> new SlotView(s, s.label() == null ? "Relógio" : s.label(), "Relógio", background);
             case TIMER -> new SlotView(s, s.label() == null ? "Cronômetro" : s.label(), "Cronômetro", background);
             case SLOT -> new SlotView(s, s.label(), "A escolher a cada evento", background);
+            case NARRATION -> new SlotView(s, s.label(), "Narração", background);
         };
     }
 

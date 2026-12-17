@@ -24,6 +24,8 @@ export interface BackgroundPickerData {
 /** Result: the chosen source, or null to inherit. Closing without a result means cancel. */
 export interface BackgroundChoice {
   source: BackgroundSource | null;
+  /** Display name of the source. */
+  name: string;
 }
 
 type Mode = 'INHERIT' | 'SILENCE' | 'PLAYLIST' | 'MEDIA';
@@ -136,6 +138,11 @@ export class BackgroundPickerDialog {
         : mode === 'SILENCE' ? { kind: 'SILENCE' }
           : mode === 'PLAYLIST' ? { kind: 'PLAYLIST', ref: this.playlistId() }
             : { kind: 'MEDIA', ref: this.mediaId() };
-    this.ref.close({ source });
+    const name =
+      mode === 'INHERIT' ? (this.data.inheritLabel ?? '')
+        : mode === 'SILENCE' ? 'Silêncio'
+          : mode === 'PLAYLIST' ? `Playlist ${this.playlists().find((p) => p.id === source?.ref)?.name ?? ''}`
+            : (this.media().find((m) => m.id === source?.ref)?.title ?? '');
+    this.ref.close({ source, name });
   }
 }
