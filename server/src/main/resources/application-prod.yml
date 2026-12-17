@@ -11,3 +11,7 @@ webpresenter:
   cors:
     # Same origin in production.
     allowed-origins: ${WEBPRESENTER_CORS_ORIGINS:}
+  keycloak-admin:
+    url: ${WEBPRESENTER_KEYCLOAK_ADMIN_URL:http://keycloak:8080/auth}
+    # No secret: the team page says team management is not set up (deploy/keycloak/team-client.sh).
+    client-secret: ${WEBPRESENTER_KEYCLOAK_TEAM_SECRET:}

@@ -57,6 +57,10 @@ webpresenter:
     download-url-validity: 6h
   cors:
     allowed-origins: ${WEBPRESENTER_CORS_ORIGINS:http://localhost:4200}
+  keycloak-admin:
+    # Team management: the server signs in to Keycloak as the confidential client webpresenter-team.
+    url: ${WEBPRESENTER_KEYCLOAK_ADMIN_URL:http://localhost:8180}
+    client-secret: ${WEBPRESENTER_KEYCLOAK_TEAM_SECRET:webpresenter-team-dev-secret}
 
 management:
   health:

@@ -50,6 +50,9 @@ services:
       WEBPRESENTER_ADMIN_USER: ${WEBPRESENTER_ADMIN_USER:?set WEBPRESENTER_ADMIN_USER}
       WEBPRESENTER_ADMIN_PASSWORD: ${WEBPRESENTER_ADMIN_PASSWORD:?set WEBPRESENTER_ADMIN_PASSWORD}
       WEBPRESENTER_ADMIN_EMAIL: ${WEBPRESENTER_ADMIN_EMAIL:-admin@webpresenter.local}
+      # Secret of the client the server manages the team with (realm import; existing realms:
+      # deploy/keycloak/team-client.sh).
+      WEBPRESENTER_TEAM_CLIENT_SECRET: ${KEYCLOAK_TEAM_SECRET:?set KEYCLOAK_TEAM_SECRET}
     volumes:
       - ./prod/webpresenter-realm.json:/opt/keycloak/data/import/webpresenter-realm.json:ro
     ports:
@@ -101,6 +104,7 @@ services:
       WEBPRESENTER_DB_USER: webpresenter
       WEBPRESENTER_DB_PASSWORD: ${DB_PASSWORD}
       WEBPRESENTER_OIDC_JWKS: http://keycloak:8080/auth/realms/webpresenter/protocol/openid-connect/certs
+      WEBPRESENTER_KEYCLOAK_TEAM_SECRET: ${KEYCLOAK_TEAM_SECRET}
       WEBPRESENTER_S3_ENDPOINT: http://seaweedfs:8333
       # Links for browsers and players are relative (/s3/…) and go through the proxy, which
       # forwards them with this host: they work whatever address the client used.

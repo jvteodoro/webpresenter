@@ -49,8 +49,11 @@ docker compose -f deploy/compose.prod.yaml --env-file deploy/.env.prod up -d --w
 ```
 
 Sign in at `PUBLIC_URL` with `WEBPRESENTER_ADMIN_USER` / `WEBPRESENTER_ADMIN_PASSWORD` (all
-roles). Create the other users in the Keycloak console (`PUBLIC_URL/auth/admin`, user
-`KEYCLOAK_ADMIN`) and give them realm roles: `admin`, `av-technician`, `worship-leader`, `musician`.
+roles) and add the team in **Equipe** (administration mode): each person gets one role
+(`admin`, `av-technician`, `worship-leader` or `musician` in Keycloak) and a first password they
+change at the first sign-in. The server does this through the confidential client
+`webpresenter-team` (secret `KEYCLOAK_TEAM_SECRET`), a service account that may only view and
+manage the realm's users.
 
 The realm (roles, clients, first user) is imported on the first start only; later changes are
 made in the Keycloak console. The `webpresenter-cli` client allows password sign-in for
@@ -65,6 +68,15 @@ docker compose -f deploy/compose.prod.yaml --env-file deploy/.env.prod up -d --w
 ```
 
 Database migrations run automatically when the server starts.
+
+A realm imported before team management existed lacks the `webpresenter-team` client: set
+`KEYCLOAK_TEAM_SECRET` in `deploy/.env.prod` (`openssl rand -hex 24`) and run once, before
+`up -d`:
+
+```sh
+set -a; . deploy/.env.prod; set +a
+deploy/keycloak/team-client.sh webpresenter-prod-keycloak-1 http://localhost:8080/auth "$KEYCLOAK_TEAM_SECRET"
+```
 
 ## Media replication
 

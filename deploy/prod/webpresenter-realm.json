@@ -59,6 +59,16 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "webpresenter-team",
+      "name": "webpresenter server (team management)",
+      "description": "Service account the server uses to create people and set their roles.",
+      "publicClient": false,
+      "secret": "${WEBPRESENTER_TEAM_CLIENT_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
     }
   ],
   "users": [
@@ -83,6 +93,19 @@
         "musician"
       ],
       "email": "${WEBPRESENTER_ADMIN_EMAIL:admin@webpresenter.local}"
+    },
+    {
+      "username": "service-account-webpresenter-team",
+      "enabled": true,
+      "serviceAccountClientId": "webpresenter-team",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users",
+          "manage-users",
+          "view-realm"
+        ]
+      }
     }
   ]
 }
