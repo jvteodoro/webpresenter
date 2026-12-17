@@ -1,0 +1,88 @@
+<header class="page-header">
+  <div class="titles">
+    <h1>Equipe</h1>
+    <p class="lead">Quem entra no sistema e o que cada pessoa pode fazer. Cada pessoa tem um papel.</p>
+  </div>
+  <button mat-flat-button (click)="add()" [disabled]="members() === null"><mat-icon>person_add</mat-icon>Nova pessoa</button>
+</header>
+
+@if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+} @else if (members() === null) {
+  <mat-progress-bar mode="indeterminate" />
+} @else {
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Buscar por nome, usuário ou e-mail</mat-label>
+      <input matInput [ngModel]="query()" (ngModelChange)="query.set($event)" autocomplete="off" />
+    </mat-form-field>
+    <mat-chip-listbox aria-label="Filtrar por papel" [value]="roleFilter()" (change)="roleFilter.set($event.value ?? null)">
+      @for (r of rolesInOrder; track r) {
+        <mat-chip-option [value]="r">{{ labels[r] }} ({{ counts().get(r) ?? 0 }})</mat-chip-option>
+      }
+    </mat-chip-listbox>
+  </div>
+
+  @if (shown().length === 0) {
+    <p class="empty">Ninguém encontrado.</p>
+  } @else {
+    <ul class="members" aria-label="Pessoas da equipe">
+      @for (m of shown(); track m.id) {
+        <li class="member" [class.blocked]="!m.enabled">
+          <div class="who">
+            <span class="name">
+              {{ name(m) }}
+              @if (isMe(m)) { <span class="me">(você)</span> }
+            </span>
+            <span class="detail">{{ m.username }}@if (m.email) { · {{ m.email }} }</span>
+          </div>
+          <div class="role" [class.none]="!m.role">
+            @if (m.role) {
+              <mat-icon>{{ icons[m.role] }}</mat-icon>
+              <span [matTooltip]="descriptions[m.role]">{{ labels[m.role] }}</span>
+            } @else {
+              <mat-icon>block</mat-icon>
+              <span matTooltip="Entra no sistema, mas não vê nada até receber um papel">Sem papel</span>
+            }
+          </div>
+          <div class="status">
+            @if (!m.enabled) {
+              <span class="badge">Acesso bloqueado</span>
+            }
+          </div>
+          <div class="actions">
+            <button mat-icon-button (click)="edit(m)" [attr.aria-label]="'Editar ' + name(m)" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button [matMenuTriggerFor]="more" [attr.aria-label]="'Mais ações para ' + name(m)">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #more="matMenu" xPosition="before">
+              <button mat-menu-item (click)="resetPassword(m)"><mat-icon>password</mat-icon>Definir nova senha</button>
+              @if (!isMe(m)) {
+                <button mat-menu-item (click)="toggleAccess(m)">
+                  <mat-icon>{{ m.enabled ? 'lock' : 'lock_open' }}</mat-icon>
+                  {{ m.enabled ? 'Bloquear acesso' : 'Liberar acesso' }}
+                </button>
+                <button mat-menu-item class="danger" (click)="remove(m)"><mat-icon>delete</mat-icon>Excluir</button>
+              }
+            </mat-menu>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <section class="about">
+    <h2>O que cada papel faz</h2>
+    <dl>
+      @for (r of rolesInOrder; track r) {
+        <div>
+          <dt><mat-icon>{{ icons[r] }}</mat-icon>{{ labels[r] }}</dt>
+          <dd>{{ descriptions[r] }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+}

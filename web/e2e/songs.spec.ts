@@ -134,7 +134,7 @@ test.describe('Músicas', () => {
   test('músico consulta músicas mas não edita', async ({ page }, testInfo) => {
     const { id, mediaId } = await createSong(`E2E consulta ${testInfo.project.name} ${Date.now()}`);
     try {
-      await login(page, 'musico');
+      await login(page, 'musico', '/eventos');
       await page.goto(`/musicas/${id}`);
       await expect(page.getByRole('region', { name: 'Letra' })).toContainText(
         'Castelo forte é nosso Deus',

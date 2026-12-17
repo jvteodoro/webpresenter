@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { SECTION_ROLES, Section } from './auth/access';
 import { CurrentUser } from './auth/current-user';
 
 /** operation: during the event (live control first); admin: managing events, content and devices. */
@@ -27,27 +28,27 @@ export class UiModeService {
     return this.currentUser.hasAnyRole('ADMIN', 'AV_TECHNICIAN') ? 'admin' : 'operation';
   });
 
+  /** The mode's sections the user may open (see {@link SECTION_ROLES}). */
   readonly nav = computed<NavEntry[]>(() => {
-    if (this.mode() === 'operation') {
-      return [
-        { path: '/ao-vivo', label: 'Ao vivo', icon: 'live_tv' },
-        { path: '/eventos', label: 'Eventos', icon: 'event_list' },
-        { path: '/musicas', label: 'Músicas', icon: 'queue_music' },
-      ];
-    }
-    const entries: NavEntry[] = [
-      { path: '/eventos', label: 'Eventos', icon: 'event_list' },
-      { path: '/calendario', label: 'Calendário', icon: 'calendar_month' },
-      { path: '/liturgia', label: 'Liturgia', icon: 'event_repeat' },
-      { path: '/musicas', label: 'Músicas', icon: 'queue_music' },
-      { path: '/biblioteca', label: 'Biblioteca', icon: 'video_library' },
-      { path: '/fila', label: 'Fila', icon: 'pending_actions' },
-    ];
-    if (this.currentUser.canManageDevices()) {
-      entries.push({ path: '/dispositivos', label: 'Dispositivos', icon: 'connected_tv' });
-      entries.push({ path: '/configuracoes', label: 'Configurações', icon: 'settings' });
-    }
-    return entries;
+    const entries: (NavEntry & { path: Section })[] =
+      this.mode() === 'operation'
+        ? [
+            { path: '/ao-vivo', label: 'Ao vivo', icon: 'live_tv' },
+            { path: '/eventos', label: 'Eventos', icon: 'event_list' },
+            { path: '/musicas', label: 'Músicas', icon: 'queue_music' },
+          ]
+        : [
+            { path: '/eventos', label: 'Eventos', icon: 'event_list' },
+            { path: '/calendario', label: 'Calendário', icon: 'calendar_month' },
+            { path: '/liturgia', label: 'Liturgia', icon: 'event_repeat' },
+            { path: '/musicas', label: 'Músicas', icon: 'queue_music' },
+            { path: '/biblioteca', label: 'Biblioteca', icon: 'video_library' },
+            { path: '/fila', label: 'Fila', icon: 'pending_actions' },
+            { path: '/dispositivos', label: 'Dispositivos', icon: 'connected_tv' },
+            { path: '/configuracoes', label: 'Configurações', icon: 'settings' },
+            { path: '/equipe', label: 'Equipe', icon: 'group' },
+          ];
+    return entries.filter((e) => this.currentUser.hasAnyRole(...SECTION_ROLES[e.path]));
   });
 
   readonly startPage = computed(() => (this.mode() === 'operation' ? '/ao-vivo' : '/eventos'));

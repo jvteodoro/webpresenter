@@ -42,10 +42,11 @@ test.describe('Fila de processamento', () => {
     await expect(job).toHaveCount(0);
   });
 
-  test('líder acompanha a fila mas não cria trabalhos', async ({ page }) => {
+  test('a fila é dos técnicos: o líder não a vê', async ({ page }) => {
     await login(page, 'lider', '/eventos');
+    await page.getByRole('radio', { name: 'Modo administrativo' }).click();
+    await expect(page.getByRole('link', { name: 'Fila' })).toHaveCount(0);
     await page.goto('/fila');
-    await expect(page.getByRole('heading', { level: 1, name: 'Fila de processamento' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Importar do YouTube' })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/eventos$/);
   });
 });

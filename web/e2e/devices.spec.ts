@@ -123,13 +123,15 @@ test.describe('Dispositivos', () => {
   });
 
   test('músico e líder não veem Dispositivos', async ({ page }) => {
-    await login(page, 'musico');
+    await login(page, 'musico', '/eventos');
     // Musicians start in operation mode.
     await expect(page.getByRole('link', { name: 'Ao vivo' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dispositivos' })).toHaveCount(0);
     // Not even in administration mode: it depends on the role, not on the mode.
     await page.getByRole('radio', { name: 'Modo administrativo' }).click();
-    await expect(page.getByRole('link', { name: 'Biblioteca' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Calendário' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Dispositivos' })).toHaveCount(0);
+    await page.goto('/dispositivos');
+    await expect(page).toHaveURL(/\/eventos$/);
   });
 });

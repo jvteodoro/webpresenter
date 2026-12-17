@@ -117,6 +117,19 @@ End-to-end tests (Playwright, Chromium and Firefox) run against the real stack: 
 infrastructure and the server, then `cd web && npx playwright install chromium firefox` (once) and
 `npm run e2e`. The Angular dev server is started automatically if needed.
 
+### Team (Equipe)
+
+Administrators add people in **Equipe** (administration mode), each with one role: **Músico**
+follows events, scripts, songs, the calendar and the live screen without changing anything;
+**Líder de louvor** also builds events, scripts, liturgies and playlists and controls the live
+screen; **Técnico de áudio e vídeo** also manages the library, songs, players, the queue and the
+settings; **Administrador** also manages the team. The menu and the pages follow the role
+(`web/src/app/core/auth/access.ts`); the server checks every request on its own. A first password
+is changed at the first sign-in; an administrator can set a new one, block access or delete the
+account, but not take away their own access. In development the server uses the realm's
+`webpresenter-team` client (on a realm imported before it existed, run
+`deploy/keycloak/team-client.sh webpresenter-keycloak-1 http://localhost:8180 webpresenter-team-dev-secret`).
+
 ### Development users (Keycloak realm `webpresenter`)
 
 | User / password | Roles |

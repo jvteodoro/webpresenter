@@ -1,0 +1,189 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .titles {
+    flex: 1 1 16rem;
+  }
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+
+  .lead {
+    margin: 0.25rem 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+
+  .search {
+    flex: 1 1 18rem;
+    max-width: 28rem;
+  }
+}
+
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem 9rem auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+
+  & + .member {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &.blocked .who {
+    opacity: 0.6;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .name {
+    font: var(--mat-sys-title-small);
+  }
+
+  .me {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: normal;
+  }
+
+  .detail {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.role {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+
+  &.none mat-icon,
+  &.none {
+    color: var(--mat-sys-error);
+  }
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.danger {
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  margin: 1rem 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.about {
+  h2 {
+    margin: 0.5rem 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+
+    mat-icon {
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// Narrow screens: name on top, role and status below, actions at the right.
+@media (max-width: 720px) {
+  .member {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'who actions'
+      'role actions'
+      'status actions';
+
+    .who {
+      grid-area: who;
+    }
+
+    .role {
+      grid-area: role;
+    }
+
+    .status {
+      grid-area: status;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .actions {
+      grid-area: actions;
+    }
+  }
+}

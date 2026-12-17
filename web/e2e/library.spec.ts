@@ -90,8 +90,16 @@ test.describe('Biblioteca de mídia', () => {
     await expect(page.getByText('Formato não suportado')).toBeVisible();
   });
 
-  test('músico vê a biblioteca mas não pode alterá-la', async ({ page }) => {
-    await login(page, 'musico');
+  test('músico não abre a biblioteca', async ({ page }) => {
+    await login(page, 'musico', '/eventos');
+    await page.getByRole('radio', { name: 'Modo administrativo' }).click();
+    await expect(page.getByRole('link', { name: 'Biblioteca' })).toHaveCount(0);
+    await page.goto('/biblioteca/midia');
+    await expect(page).toHaveURL(/\/eventos$/);
+  });
+
+  test('líder vê a biblioteca mas não pode alterar a mídia', async ({ page }) => {
+    await login(page, 'lider');
 
     await expect(page.getByText('Arraste vídeos, áudios ou imagens para cá')).toHaveCount(0);
     await expect(page.locator('input[type=file]')).toHaveCount(0);
