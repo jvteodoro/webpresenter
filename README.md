@@ -5,7 +5,8 @@ server on the venue's network controls MediaPlayers attached to screens, project
 devices, and operators use a web app (and later an Android app).
 
 Documentation: [`docs/business.md`](docs/business.md), [`docs/architecture.md`](docs/architecture.md),
-[`docs/mvp.md`](docs/mvp.md).
+[`docs/mvp.md`](docs/mvp.md), [roadmap](docs/roadmap.md),
+[synchronized outputs, Samsung TV and optical calibration (design)](docs/sync/README.md).
 
 ## Repository layout
 

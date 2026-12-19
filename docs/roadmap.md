@@ -248,3 +248,8 @@ Whoever directs the event writes one document, as in a word processor, and the e
 
 Next: real-time co-editing, version history, and views for the other roles (cue sheet for the AV
 team, the singers' songs and entrances).
+
+## 9. Synchronized outputs and Samsung TV (proposed)
+
+Follow the [engineering specification](sync/README.md) and [implementation queue](sync/verification.md).
+The TV installation, clock accuracy and physical display skew require hardware qualification.
